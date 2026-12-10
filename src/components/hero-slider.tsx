@@ -112,7 +112,7 @@ export function HeroSlider() {
             {slide.badge}
           </p>
 
-          <h1 className="font-display mt-4 text-5xl leading-[0.9] font-bold tracking-tight text-neutral-950 uppercase sm:text-6xl lg:text-7xl">
+          <h1 className="type-title mt-4 text-neutral-950 uppercase">
             {slide.lines.map((line, lineIndex) => {
               const previousLine = previous?.lines[lineIndex];
               const entering = previous !== null;
@@ -150,7 +150,7 @@ export function HeroSlider() {
             })}
           </h1>
 
-          <p className="mt-4 max-w-xl text-lg leading-7 text-neutral-600">
+          <p className="mt-4 max-w-xl text-[18px] leading-[1.6] font-normal text-neutral-600 text-justify hyphens-auto">
             {slide.text}
           </p>
 
@@ -241,11 +241,11 @@ export function HeroSlider() {
         </div>
 
         <div className="hours-card">
-          <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-[#ffc21a] text-[#0f1115]">
+          <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-accent text-white">
             <CalendarIcon />
           </span>
           <span className="flex flex-col gap-[3px]">
-            <span className="font-mono flex items-center gap-[7px] text-[10.5px] font-semibold tracking-[0.1em] text-[#4ade80] uppercase">
+            <span className="font-mono flex items-center gap-[7px] text-[10.5px] font-semibold tracking-[0.1em] text-accent uppercase">
               <span className="hours-dot" />
               Horaires
             </span>

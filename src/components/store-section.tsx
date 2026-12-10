@@ -60,7 +60,10 @@ export function StoreSection() {
               </header>
               <h3>{item.title}</h3>
               <p>{item.text}</p>
-              <a href="#contact" aria-label={`Demander un devis — ${item.title}`}>
+              <a
+                href={`/demander-un-devis?besoin=store&sujet=${encodeURIComponent(item.title)}`}
+                aria-label={`Demander un devis — ${item.title}`}
+              >
                 Devis
                 <Arrow />
               </a>

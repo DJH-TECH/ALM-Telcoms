@@ -275,7 +275,7 @@ export function TeamSection() {
             </span>
           </p>
           <a
-            href="#contact"
+            href="/demander-un-devis"
             className="fill-btn fill-btn--dark"
             onPointerEnter={setFillOrigin}
             onPointerLeave={setFillOrigin}

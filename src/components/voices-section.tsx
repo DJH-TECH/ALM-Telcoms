@@ -59,7 +59,8 @@ function waveHeights(text: string, count: number) {
   const random = hashSeed(text);
   return Array.from({ length: count }, (_, index) => {
     const envelope = 0.45 + 0.55 * Math.sin((Math.PI * (index + 0.5)) / count);
-    return Math.min(100, Math.max(8, (0.25 + random() * 0.75) * envelope * 100));
+    const height = Math.min(100, Math.max(8, (0.25 + random() * 0.75) * envelope * 100));
+    return Math.round(height * 100) / 100;
   });
 }
 
@@ -98,6 +99,7 @@ export function VoicesSection() {
   const advanceTimer = useRef<number | null>(null);
   const speakId = useRef(0);
   const clockRef = useRef<number | null>(null);
+  const stopSpeechRef = useRef<() => void>(() => {});
 
   const note = voiceNotes[index];
   const words = useMemo(() => quoteWords(note.quote), [note.quote]);
@@ -134,7 +136,7 @@ export function VoicesSection() {
       ([entry]) => {
         inViewRef.current = entry.isIntersecting;
         if (!entry.isIntersecting) {
-          stopSpeech();
+          stopSpeechRef.current();
           playingRef.current = false;
           setPlaying(false);
           if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
@@ -145,7 +147,7 @@ export function VoicesSection() {
     observer.observe(player);
     const onHide = () => {
       if (!document.hidden) return;
-      stopSpeech();
+      stopSpeechRef.current();
       playingRef.current = false;
       setPlaying(false);
     };
@@ -165,7 +167,7 @@ export function VoicesSection() {
       window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
       if (switchTimer.current) window.clearTimeout(switchTimer.current);
       if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
-      stopSpeech();
+      stopSpeechRef.current();
     };
   }, []);
 
@@ -185,6 +187,8 @@ export function VoicesSection() {
     clearClock();
     window.speechSynthesis.cancel();
   }
+
+  stopSpeechRef.current = stopSpeech;
 
   function finishSpeech(id: number) {
     if (id !== speakId.current) return;
@@ -444,7 +448,7 @@ export function VoicesSection() {
                   <i
                     key={`${note.id}-${barIndex}`}
                     className={barIndex < playedBars ? "is-played" : playing && barIndex < playedBars + 4 ? "is-near" : undefined}
-                    style={{ ["--h" as string]: `${height}%` }}
+                    style={{ ["--h" as string]: `${height.toFixed(2)}%` }}
                   />
                 ))}
               </div>

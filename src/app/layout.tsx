@@ -15,6 +15,7 @@ const archivo = Archivo({
 
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["500", "600"],
   display: "swap",
   variable: "--font-jetbrains",
 });

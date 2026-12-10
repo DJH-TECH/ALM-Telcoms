@@ -5,7 +5,7 @@ import "./conseil.css";
 export const metadata: Metadata = {
   title: "Conseil et expertise – ALM Telecoms",
   description:
-    "Étude, architecture et relevé des liens fibre optique à Dakar. Rapport sous 72 h, prix fixé après le passage sur site.",
+    "Accompagnement fibre optique à Dakar, du concept à la réalisation : études, architectures, installation, tests de recette et maintenance.",
 };
 
 export default function Page() {

@@ -171,7 +171,7 @@ export const servicesCta = {
   kicker: "Besoin d’un cadrage ?",
   title: "Demandez un devis — nous précisons l’étude avec vous.",
   button: "Demander un devis",
-  href: "#contact",
+  href: "/demander-un-devis",
   phoneLabel: "ou appelez",
   phone: "+221 78 843 22 57",
   phoneHref: "tel:+221788432257",

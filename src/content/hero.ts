@@ -6,7 +6,7 @@ export const heroSlides = [
     lines: ["Votre réseau,", "sur mesure."],
     accent: 1,
     text: "De l’étude au choix d’architecture, jusqu’à l’installation et la maintenance de vos liens fibre optique.",
-    cta: { href: "#contact", label: "Demander un devis" },
+    cta: { href: "/demander-un-devis", label: "Demander un devis" },
     secondary: { href: "#services", label: "Voir les services" },
     visual: {
       src: "/conseil-alm.jpg",
@@ -26,8 +26,8 @@ export const heroSlides = [
     lines: ["Formez vos", "équipes terrain."],
     accent: 1,
     text: "Des programmes pour l’installation, les tests et la maintenance, avec un support technique dédié à vos déploiements.",
-    cta: { href: "#formation-audit", label: "Voir les formations" },
-    secondary: { href: "#contact", label: "Parler à un expert" },
+    cta: { href: "/formation-audit", label: "Voir les formations" },
+    secondary: { href: "/demander-un-devis?besoin=formation", label: "Parler à un expert" },
     visual: {
       src: "/formation-alm.jpg",
       alt: "Ingénieurs ALM Telecoms en formation devant une mesure fibre",
@@ -46,8 +46,8 @@ export const heroSlides = [
     lines: ["Un laboratoire", "à Dakar."],
     accent: 1,
     text: "Vérification et entretien des équipements dans notre laboratoire, pour garder les performances et prolonger leur durée de vie.",
-    cta: { href: "#sav-maintenance", label: "Découvrir le SAV" },
-    secondary: { href: "#contact", label: "Planifier une visite" },
+    cta: { href: "/sav-maintenance", label: "Découvrir le SAV" },
+    secondary: { href: "/demander-un-devis?besoin=sav", label: "Planifier une visite" },
     visual: {
       src: "/sav-labo.jpg",
       alt: "Ingénieurs ALM Telecoms au laboratoire de maintenance à Dakar",

@@ -9,31 +9,31 @@ function TowerArt() {
   return (
     <svg viewBox="0 0 188 328" fill="none" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <path className="wave" d="M112 62c14 8 22 22 22 36" stroke="#bf471b" strokeWidth="2.4" strokeLinecap="round" />
-      <path className="wave is-b" d="M118 50c20 12 32 32 32 52" stroke="#e07a32" strokeWidth="2" strokeLinecap="round" />
+      <path className="wave is-b" d="M118 50c20 12 32 32 32 52" stroke="#bf471b" strokeWidth="2" strokeLinecap="round" />
       <path className="wave is-c" d="M124 38c26 16 42 42 42 68" stroke="#bf471b" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M74 8v30" stroke="#d7dee6" strokeWidth="2" />
-      <rect x="60" y="16" width="7" height="18" rx="1" fill="#f4f7fa" />
-      <rect x="70" y="12" width="7" height="24" rx="1" fill="#e7edf3" />
-      <rect x="80" y="18" width="7" height="16" rx="1" fill="#c5ced6" />
-      <path d="M64 44h22" stroke="#d7dee6" strokeWidth="2.2" />
-      <ellipse cx="48" cy="78" rx="15" ry="10" fill="#eef2f6" transform="rotate(-18 48 78)" />
-      <ellipse cx="48" cy="78" rx="5.5" ry="3.6" fill="#8f99a4" transform="rotate(-18 48 78)" />
-      <path d="M58 86 68 112" stroke="#c5ced6" strokeWidth="2" />
-      <ellipse cx="102" cy="104" rx="14" ry="9.5" fill="#f7f9fb" transform="rotate(16 102 104)" />
-      <ellipse cx="102" cy="104" rx="5" ry="3.2" fill="#8f99a4" transform="rotate(16 102 104)" />
-      <path d="M92 112 82 136" stroke="#c5ced6" strokeWidth="2" />
-      <path d="M66 46 42 316" stroke="#e4eaf0" strokeWidth="2.5" />
-      <path d="M86 46 110 316" stroke="#c5ced6" strokeWidth="2.5" />
-      <path d="M64 96h24M60 146h32M56 196h40M52 246h48M48 296h56" stroke="#d7dee6" strokeWidth="1.5" />
-      <path d="M64 96 92 146M88 96 60 146M60 146 96 196M92 146 56 196M56 196 100 246M96 196 52 246M52 246 104 296M100 246 48 296" stroke="#9aa3ad" strokeWidth="1.15" />
+      <path d="M74 8v30" stroke="#d5d0c8" strokeWidth="2" />
+      <rect x="60" y="16" width="7" height="18" rx="1" fill="#f6f3ee" />
+      <rect x="70" y="12" width="7" height="24" rx="1" fill="#e7e3da" />
+      <rect x="80" y="18" width="7" height="16" rx="1" fill="#c8c4bb" />
+      <path d="M64 44h22" stroke="#d5d0c8" strokeWidth="2.2" />
+      <ellipse cx="48" cy="78" rx="15" ry="10" fill="#f3f1ec" transform="rotate(-18 48 78)" />
+      <ellipse cx="48" cy="78" rx="5.5" ry="3.6" fill="#6d727a" transform="rotate(-18 48 78)" />
+      <path d="M58 86 68 112" stroke="#c8c4bb" strokeWidth="2" />
+      <ellipse cx="102" cy="104" rx="14" ry="9.5" fill="#fbfaf7" transform="rotate(16 102 104)" />
+      <ellipse cx="102" cy="104" rx="5" ry="3.2" fill="#6d727a" transform="rotate(16 102 104)" />
+      <path d="M92 112 82 136" stroke="#c8c4bb" strokeWidth="2" />
+      <path d="M66 46 42 316" stroke="#e6e2db" strokeWidth="2.5" />
+      <path d="M86 46 110 316" stroke="#c8c4bb" strokeWidth="2.5" />
+      <path d="M64 96h24M60 146h32M56 196h40M52 246h48M48 296h56" stroke="#d5d0c8" strokeWidth="1.5" />
+      <path d="M64 96 92 146M88 96 60 146M60 146 96 196M92 146 56 196M56 196 100 246M96 196 52 246M52 246 104 296M100 246 48 296" stroke="#9aa1a9" strokeWidth="1.15" />
       <path d="M52 292c6-40 10-100 14-220" stroke="#bf471b" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="26" cy="308" r="18" fill="#c4a06a" />
-      <circle cx="26" cy="308" r="11" fill="#a8844e" />
-      <circle cx="26" cy="308" r="4.5" fill="#1c1c1c" />
-      <path d="M40 300c10-16 8-40 16-70" stroke="#d7dee6" strokeWidth="1.6" />
-      <rect x="96" y="274" width="34" height="42" rx="2" fill="#d5dbe2" />
-      <rect x="101" y="280" width="24" height="16" rx="1" fill="#8f99a4" />
-      <path d="M113 286 118 294h-10z" fill="#e0b03a" />
+      <circle cx="26" cy="308" r="18" fill="#bf471b" />
+      <circle cx="26" cy="308" r="11" fill="#8d3012" />
+      <circle cx="26" cy="308" r="4.5" fill="#141414" />
+      <path d="M40 300c10-16 8-40 16-70" stroke="#d5d0c8" strokeWidth="1.6" />
+      <rect x="96" y="274" width="34" height="42" rx="2" fill="#d5d0c8" />
+      <rect x="101" y="280" width="24" height="16" rx="1" fill="#6d727a" />
+      <path d="M113 286 118 294h-10z" fill="#bf471b" />
     </svg>
   );
 }

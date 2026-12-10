@@ -1,8 +1,10 @@
 "use client";
 
 import { contact, socials } from "@/content/nav";
+import { isOfficeOpen } from "@/lib/office-hours";
 import { projectsIntro } from "@/content/projects";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const columns = [
@@ -10,8 +12,8 @@ const columns = [
     title: "Services",
     links: [
       { href: "/conseil-expertise", label: "Conseil et expertise" },
-      { href: "/#formation-audit", label: "Formation et audit" },
-      { href: "/#sav-maintenance", label: "SAV et maintenance" },
+      { href: "/formation-audit", label: "Formation et audit" },
+      { href: "/sav-maintenance", label: "SAV et maintenance" },
       { href: "/#fiber-store", label: "Fiber Store", badge: "Stock" },
     ],
   },
@@ -28,7 +30,7 @@ const columns = [
     title: "Ressources",
     links: [
       { href: "/#blog", label: "Blog" },
-      { href: "#contact", label: "Demander un devis", badge: "Devis" },
+      { href: "/demander-un-devis", label: "Demander un devis", badge: "Devis" },
       { href: `mailto:${contact.email}`, label: "Écrire au bureau" },
       { href: "/#accueil", label: "Retour à l'accueil" },
     ],
@@ -36,10 +38,10 @@ const columns = [
 ] as const;
 
 const cores = [
-  { title: "WBBA", detail: "Membre", color: "#ffc21a" },
-  { title: "+10 ans", detail: "Expertise", color: "#22c55e" },
-  { title: "1 000", detail: "Références", color: "#c9cdd3" },
-  { title: "6 pays", detail: "Couverts", color: "#bf471b" },
+  { title: "WBBA", detail: "Membre", color: "#bf471b" },
+  { title: "+10 ans", detail: "Expertise", color: "#ffffff" },
+  { title: "1 000", detail: "Références", color: "#f6e2d6" },
+  { title: "6 pays", detail: "Couverts", color: "#8d3012" },
 ] as const;
 
 const rockWord = "ALM-TELECOMS";
@@ -57,7 +59,6 @@ const gateClosed = "Porte fermée";
 const gateOpenLabel = "Porte ouverte";
 
 export function SiteFooter() {
-  const year = new Date().getFullYear();
   const strataRef = useRef<HTMLDivElement>(null);
   const shaftRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLElement>(null);
@@ -66,18 +67,19 @@ export function SiteFooter() {
   const [open, setOpen] = useState<boolean | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [year, setYear] = useState<number | null>(null);
 
   useEffect(() => {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Africa/Dakar",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).formatToParts(new Date());
-    const hour = Number(parts.find((part) => part.type === "hour")?.value ?? "0");
-    const minute = Number(parts.find((part) => part.type === "minute")?.value ?? "0");
-    const minutes = hour * 60 + minute;
-    setOpen(minutes >= 8 * 60 && minutes < 18 * 60);
+    const syncOffice = () => setOpen(isOfficeOpen());
+    const frame = requestAnimationFrame(() => {
+      setYear(new Date().getFullYear());
+      syncOffice();
+    });
+    const timer = window.setInterval(syncOffice, 30_000);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -238,9 +240,9 @@ export function SiteFooter() {
             </header>
 
             <div className="alm-foot-brand">
-              <a className="alm-foot-logo" href="/#accueil" aria-label="ALM Telecoms, accueil">
+              <Link className="alm-foot-logo" href="/#accueil" aria-label="ALM Telecoms, accueil">
                 <Image src="/logo-mark-light.png" alt="" width={132} height={97} />
-              </a>
+              </Link>
               <p>
                 Conseil, formation et maintenance des réseaux fibre, pour les liens qui portent le trafic. Depuis Dakar.
               </p>
@@ -359,14 +361,14 @@ export function SiteFooter() {
       <div className="alm-base">
         <div className="alm-foot-wrap alm-base-inner">
           <p>
-            <span>© {year}</span>
+            <span>© {year ?? ""}</span>
             <strong>M.DIAO</strong>
             <span>ALM Telecoms</span>
           </p>
           <ul className="alm-base-links">
-            <li><a href="/#accueil">Accueil</a></li>
-            <li><a href="/#services">Services</a></li>
-            <li><a href="/#projets">Projets</a></li>
+            <li><Link href="/#accueil">Accueil</Link></li>
+            <li><Link href="/#services">Services</Link></li>
+            <li><Link href="/#projets">Projets</Link></li>
             <li><a href="#bureau">Bureau</a></li>
           </ul>
           <div className="alm-base-end">
@@ -384,7 +386,7 @@ export function SiteFooter() {
               );
             })}
           </div>
-          <a className="alm-surface" href="/#accueil">
+          <Link className="alm-surface" href="/#accueil">
             <span>
               <small ref={dugRef}>Remonter le forage</small>
               <b>Retour à la surface</b>
@@ -394,7 +396,7 @@ export function SiteFooter() {
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </svg>
             </span>
-          </a>
+          </Link>
           </div>
         </div>
       </div>

@@ -1,30 +1,10 @@
 "use client";
 
-import {
-  conseilHero,
-  faqs,
-  findings,
-  jobs,
-  jobsIntro,
-  moreLinks,
-  proof,
-  steps,
-  stepsIntro,
-  surveyCopy,
-  waitIntro,
-  waitLines,
-  waitMarks,
-} from "@/content/conseil";
+import { conseilPage } from "@/content/conseil";
+import type { PoleContent } from "@/content/pole";
 import { contact } from "@/content/nav";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-
-const money = new Intl.NumberFormat("fr-FR");
-const factorFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-
-function francs(amount: number) {
-  return `${money.format(amount)} F`;
-}
 
 function studyHref(subject: string) {
   return `mailto:${contact.email}?subject=${encodeURIComponent(subject)}`;
@@ -56,6 +36,25 @@ function Arrow() {
 }
 
 export function ConseilPage() {
+  return <PolePage content={conseilPage} />;
+}
+
+export function PolePage({ content }: { content: PoleContent }) {
+  const {
+    hero: conseilHero,
+    survey: surveyCopy,
+    findings,
+    jobs,
+    jobsIntro,
+    moreLinks,
+    proof,
+    steps,
+    stepsIntro,
+    wait: waitIntro,
+    waitLines,
+    waitMarks,
+    faqs,
+  } = content;
   const [progress, setProgress] = useState(0);
   const [flying, setFlying] = useState(false);
   const [done, setDone] = useState(false);
@@ -72,25 +71,30 @@ export function ConseilPage() {
   const phone = contact.phones[0];
   const probe = probePoint(progress);
   const current = findings.find((item) => item.id === active) ?? null;
-  const total = waitLines.reduce((sum, line) => (line.from <= step ? sum + line.amount : sum), 0);
-  const factor = total / waitLines[0].amount;
+  const activeLine = [...waitLines].reverse().find((line) => line.from <= step);
   const loss = [0.18, 0.4, 0.62, 0.84, 1][step] ?? 0.18;
   const cut = [0, 0.2, 0.5, 0.78, 1][step] ?? 0;
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let stopped = false;
     if (reduce) {
-      setProgress(1);
-      setDone(true);
-      setFlying(false);
-      return;
+      frame = requestAnimationFrame(() => {
+        if (stopped) return;
+        setProgress(1);
+        setDone(true);
+        setFlying(false);
+      });
+      return () => {
+        stopped = true;
+        cancelAnimationFrame(frame);
+      };
     }
 
-    setFlying(true);
-    setDone(false);
     const start = performance.now();
-    let frame = 0;
     const tick = (now: number) => {
+      if (stopped) return;
       const next = Math.min(1, (now - start) / 7400);
       setProgress(next);
       if (next < 1) frame = requestAnimationFrame(tick);
@@ -99,8 +103,16 @@ export function ConseilPage() {
         setDone(true);
       }
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (stopped) return;
+      setFlying(true);
+      setDone(false);
+      frame = requestAnimationFrame(tick);
+    });
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+    };
   }, [run]);
 
   useEffect(() => {
@@ -109,7 +121,7 @@ export function ConseilPage() {
     announced.current = last.id;
     setFlash(last.id);
     if (!locked.current) setActive(last.id);
-  }, [progress]);
+  }, [findings, progress]);
 
   useEffect(() => {
     if (flash == null) return;
@@ -121,8 +133,8 @@ export function ConseilPage() {
     const node = slaRef.current;
     if (!node) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setSlaOn(true);
-      return;
+      const frame = requestAnimationFrame(() => setSlaOn(true));
+      return () => cancelAnimationFrame(frame);
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -158,10 +170,10 @@ export function ConseilPage() {
 
   return (
     <div className="sd-page">
-      <section className="sd is-js" aria-labelledby="conseil-title">
+      <section className="sd is-js" aria-labelledby={`${content.id}-title`}>
         <div className="sd__container">
           <div className="sd__head">
-            <div>
+            <div className="sd__lead">
               <nav className="sd__crumb" aria-label="Fil d’Ariane">
                 {conseilHero.crumb.map((item) => (
                   <span key={item.href}>
@@ -178,37 +190,39 @@ export function ConseilPage() {
                 </p>
                 <p className="sd__index">{conseilHero.index}</p>
               </div>
-              <h1 id="conseil-title" className="sd__title">
+              <h1 id={`${content.id}-title`} className="sd__title">
                 {conseilHero.title} <em>{conseilHero.accent}</em>
               </h1>
             </div>
-            <div className="sd__intro">
-              <p>{conseilHero.intro}</p>
-            </div>
-            <dl className="sd__facts">
-              {conseilHero.facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="sd__ctas">
-              <a
-                href={studyHref("Demande d'étude — Conseil et expertise")}
-                className="fill-btn fill-btn--accent inline-flex h-14 items-center gap-3 rounded-full pr-1.5 pl-6 text-sm font-semibold"
-                onPointerEnter={setFillOrigin}
-                onPointerLeave={setFillOrigin}
-              >
-                {conseilHero.cta}
-                <span className="fill-icon grid size-11 place-items-center rounded-full">
-                  <Arrow />
-                </span>
-              </a>
-              <a className="sd__call" href={`tel:${phone.replace(/\s/g, "")}`}>
-                <span>{conseilHero.call}</span>
-                <b>{phone}</b>
-              </a>
+            <div className="sd__aside">
+              <div className="sd__intro">
+                <p>{conseilHero.intro}</p>
+              </div>
+              <dl className="sd__facts">
+                {conseilHero.facts.map((fact) => (
+                  <div key={fact.label}>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="sd__ctas">
+                <a
+                  href={studyHref(content.mailSubject)}
+                  className="fill-btn fill-btn--accent inline-flex h-14 items-center gap-3 rounded-full pr-1.5 pl-6 text-sm font-semibold"
+                  onPointerEnter={setFillOrigin}
+                  onPointerLeave={setFillOrigin}
+                >
+                  {conseilHero.cta}
+                  <span className="fill-icon grid size-11 place-items-center rounded-full">
+                    <Arrow />
+                  </span>
+                </a>
+                <a className="sd__call" href={`tel:${phone.replace(/\s/g, "")}`}>
+                  <span>{conseilHero.call}</span>
+                  <b>{phone}</b>
+                </a>
+              </div>
             </div>
           </div>
 
@@ -222,7 +236,7 @@ export function ConseilPage() {
                 <span>{surveyCopy.meta}</span>
               </div>
               <div className="sd-scan__canvas">
-                <Plan />
+                <Plan label={content.planLabel} />
                 <div className="sd-scan__fog" aria-hidden="true">
                   {[0, 1, 2, 3].map((row) => (
                     <span
@@ -314,7 +328,7 @@ export function ConseilPage() {
                     <p className="sd-rep__fix">{current.fix}</p>
                     <p className="sd-rep__cost">
                       <span>{surveyCopy.cost}</span>
-                      <b>{francs(current.amount)}</b>
+                      <b>{current.phase}</b>
                     </p>
                   </>
                 ) : (
@@ -369,7 +383,7 @@ export function ConseilPage() {
                       <span className="sd-job__no">{job.code}</span>
                       <span className="sd-job__name">{job.name}</span>
                       <span className="sd-job__time">{job.time}</span>
-                      <span className="sd-job__from">{francs(job.amount)}</span>
+                      <span className="sd-job__from">{job.quote}</span>
                       <span className="sd-job__plus" aria-hidden="true" />
                     </button>
                   </h3>
@@ -412,7 +426,7 @@ export function ConseilPage() {
               className="sd-fibre"
               style={{ "--loss": String(loss), "--cut": String(cut) } as CSSProperties}
             >
-              <FibreLink />
+              <FibreLink label={content.fibreLabel} />
               <span key={step} className="sd-fibre__stage is-swap">
                 {waitMarks[step]}
               </span>
@@ -443,7 +457,7 @@ export function ConseilPage() {
                 {waitLines.map((line) => (
                   <li key={line.label} className={line.from <= step ? `is-on${line.from === lit ? " is-new" : ""}` : undefined}>
                     <span>{line.label}</span>
-                    <b>{francs(line.amount)}</b>
+                    <b>{line.note}</b>
                   </li>
                 ))}
               </ul>
@@ -453,16 +467,10 @@ export function ConseilPage() {
                   <br />
                   <b>{waitMarks[step]}</b>
                 </span>
-                <strong>{francs(total)}</strong>
+                <strong>{step === 0 ? waitIntro.calm : waitIntro.risk}</strong>
               </div>
               <p className="sd-wait__x">
-                {step === 0 ? (
-                  waitIntro.start
-                ) : (
-                  <>
-                    Soit <b>× {factorFormat.format(factor)}</b> le prix de départ.
-                  </>
-                )}
+                {step === 0 ? waitIntro.start : activeLine?.label}
               </p>
               <p className="sd-wait__x">{waitIntro.note}</p>
             </div>
@@ -474,9 +482,7 @@ export function ConseilPage() {
         <div className="sd-sla__container">
           <div className="sd-sla__head">
             <div>
-              <div className="sd-sla__kicker">
-                <p className="sd-sla__index">{stepsIntro.index}</p>
-              </div>
+              <p className="sd-sla__index">{stepsIntro.index}</p>
               <h2 id="deroule-title" className="sd-sla__title">
                 {stepsIntro.title} <em>{stepsIntro.accent}</em>
               </h2>
@@ -574,9 +580,9 @@ export function ConseilPage() {
   );
 }
 
-function Plan() {
+function Plan({ label }: { label: string }) {
   return (
-    <svg className="sd-scan__svg" viewBox="0 0 720 460" role="img" aria-label="Plan du lien fibre, immeuble Point E">
+    <svg className="sd-scan__svg" viewBox="0 0 720 460" role="img" aria-label={label}>
       <rect className="sd-scan__plot" x="24" y="20" width="672" height="420" rx="10" />
       <path className="sd-scan__soft" d="M24 248 H696" />
       <path className="sd-scan__soft" d="M250 20 V440" />
@@ -612,9 +618,9 @@ function Plan() {
   );
 }
 
-function FibreLink() {
+function FibreLink({ label }: { label: string }) {
   return (
-    <svg className="sd-fibre__svg" viewBox="0 0 640 400" role="img" aria-label="Lien fibre entre deux sites, qui se dégrade">
+    <svg className="sd-fibre__svg" viewBox="0 0 640 400" role="img" aria-label={label}>
       <path className="sd-fibre__soft" d="M36 318 H604" />
       <rect className="sd-fibre__site" x="48" y="78" width="96" height="168" rx="2" />
       <path className="sd-fibre__win" d="M64 98 H128 M64 126 H128 M64 154 H128 M86 78 V246" />

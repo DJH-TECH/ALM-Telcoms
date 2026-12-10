@@ -215,11 +215,21 @@ export function ServicesSection() {
                           ))}
                         </span>
                         <a
-                          href={item.id === "conseil-expertise" ? "/conseil-expertise" : servicesCta.href}
+                          href={
+                            item.id === "conseil-expertise"
+                              ? "/conseil-expertise"
+                              : item.id === "formation-audit"
+                                ? "/formation-audit"
+                                : item.id === "sav-maintenance"
+                                  ? "/sav-maintenance"
+                                  : `/demander-un-devis?besoin=${item.id}&sujet=${encodeURIComponent(item.title)}`
+                          }
                           className="svc-go"
                           aria-label={
-                            item.id === "conseil-expertise"
-                              ? "Voir Conseil et expertise"
+                            item.id === "conseil-expertise" ||
+                            item.id === "formation-audit" ||
+                            item.id === "sav-maintenance"
+                              ? `Voir ${item.title}`
                               : `Demander un devis — ${item.title}`
                           }
                           onClick={(event) => event.stopPropagation()}

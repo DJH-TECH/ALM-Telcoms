@@ -1,10 +1,11 @@
 "use client";
 
-import { contact, navLinks, type NavItem } from "@/content/nav";
+import { contact, menuTrades, navLinks, type NavItem } from "@/content/nav";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 function setFillOrigin(event: PointerEvent<HTMLElement>) {
   const rect = event.currentTarget.getBoundingClientRect();
@@ -15,28 +16,10 @@ function setFillOrigin(event: PointerEvent<HTMLElement>) {
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const [tradeId, setTradeId] = useState<(typeof menuTrades)[number]["id"]>(menuTrades[0].id);
   const [hash, setHash] = useState("#accueil");
-  const searchId = useId();
-  const searchRef = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-  const openFromSearch = useRef(false);
-
-  const results = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return navLinks;
-
-    return navLinks.flatMap((link) => {
-      const parentMatches = link.label.toLowerCase().includes(needle);
-      const children = link.children?.filter((child) =>
-        child.label.toLowerCase().includes(needle),
-      );
-
-      if (parentMatches) return [link];
-      if (children && children.length > 0) return [{ ...link, children }];
-      return [];
-    });
-  }, [query]);
+  const trade = menuTrades.find((item) => item.id === tradeId) ?? menuTrades[0];
 
   useEffect(() => {
     const header = headerRef.current;
@@ -84,30 +67,36 @@ export function SiteHeader() {
   useEffect(() => {
     if (!menuOpen) return;
 
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
 
     window.addEventListener("keydown", onKeyDown);
-    if (openFromSearch.current) searchRef.current?.focus();
-
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
-  function openMenu(fromSearch = false) {
-    openFromSearch.current = fromSearch;
+  function openMenu() {
+    setTradeId(menuTrades[0].id);
     setMenuOpen(true);
   }
 
   function closeMenu() {
     setMenuOpen(false);
-    setQuery("");
+  }
+
+  function moveTrade(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const next = menuTrades[event.key === "ArrowDown" ? index + 1 : index - 1];
+    if (!next) return;
+    setTradeId(next.id);
+    document.getElementById(`trade-${next.id}`)?.focus();
   }
 
   return (
     <header ref={headerRef} className="site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="relative z-50 mx-auto flex w-full max-w-[var(--bx-container)] items-center gap-3 rounded-full bg-white py-3 pr-3 pl-5 shadow-[0_10px_40px_rgba(20,20,20,0.08)] sm:py-4 sm:pr-4 sm:pl-7 md:gap-8">
-        <a href="/#accueil" className="shrink-0" onClick={closeMenu}>
+        <Link href="/#accueil" className="shrink-0" onClick={closeMenu}>
           <Image
             src="/logo-mark.png"
             alt="ALM Telecoms"
@@ -117,7 +106,7 @@ export function SiteHeader() {
             unoptimized
             className="h-14 w-auto sm:h-16"
           />
-        </a>
+        </Link>
 
         <nav
           className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-6 min-[1100px]:flex"
@@ -150,14 +139,14 @@ export function SiteHeader() {
           <button
             type="button"
             aria-label="Rechercher"
-            onClick={() => (menuOpen ? closeMenu() : openMenu(true))}
+            onClick={() => (menuOpen ? closeMenu() : openMenu())}
             className="icon-btn grid size-11 place-items-center rounded-full bg-[#f9f7f2] text-neutral-800 sm:size-12"
           >
             <SearchIcon />
           </button>
 
           <a
-            href="#contact"
+            href="/demander-un-devis"
             onPointerEnter={setFillOrigin}
             onPointerLeave={setFillOrigin}
             className="fill-btn fill-btn--dark hidden h-12 items-center gap-3 rounded-full py-1 pr-1 pl-5 text-sm font-medium md:flex"
@@ -172,7 +161,7 @@ export function SiteHeader() {
             type="button"
             aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={menuOpen}
-            onClick={() => (menuOpen ? closeMenu() : openMenu(false))}
+            onClick={() => (menuOpen ? closeMenu() : openMenu())}
             className="menu-btn grid size-11 place-items-center rounded-full bg-neutral-950 text-white sm:size-12"
           >
             <MenuIcon open={menuOpen} />
@@ -198,68 +187,99 @@ export function SiteHeader() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -12, opacity: 0 }}
               transition={{ duration: 0.28, ease: "easeOut" }}
-              className="mx-auto flex min-h-full w-full max-w-[var(--bx-container)] flex-col px-6 pt-28 pb-12 sm:px-8"
+              className="mx-auto flex min-h-full w-full max-w-[var(--bx-container)] flex-col px-6 pt-32 pb-12 sm:px-8 sm:pt-36"
             >
-              <label htmlFor={searchId} className="sr-only">
-                Rechercher une section
-              </label>
-              <input
-                id={searchId}
-                ref={searchRef}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Rechercher une section"
-                className="w-full border-b border-black/15 bg-transparent py-3 text-lg outline-none placeholder:text-neutral-400"
-              />
+              <div className="grid items-center gap-10 min-[900px]:grid-cols-[minmax(0,1.05fr)_minmax(260px,0.85fr)] min-[900px]:gap-16">
+                <nav className="flex flex-col" aria-label="Métiers">
+                  {menuTrades.map((item, index) => {
+                    const on = item.id === trade.id;
+                    return (
+                      <button
+                        key={item.id}
+                        id={`trade-${item.id}`}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setTradeId(item.id)}
+                        onPointerEnter={() => setTradeId(item.id)}
+                        onFocus={() => setTradeId(item.id)}
+                        onKeyDown={(event) => moveTrade(event, index)}
+                        className="group flex items-baseline gap-4 border-b border-black/10 py-4 text-left"
+                      >
+                        <span className="font-mono text-xs text-accent">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span
+                          className={`text-3xl font-semibold tracking-tight transition-colors sm:text-4xl ${on ? "text-accent" : "text-neutral-950 group-hover:text-accent"}`}
+                        >
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </nav>
 
-              <a
-                href="#contact"
-                onClick={closeMenu}
-                onPointerEnter={setFillOrigin}
-                onPointerLeave={setFillOrigin}
-                className="fill-btn fill-btn--dark mt-6 flex h-12 w-fit items-center gap-3 rounded-full py-1 pr-1 pl-5 text-sm font-medium md:hidden"
-              >
-                Demander un devis
-                <span className="fill-icon grid size-10 place-items-center rounded-full">
-                  <ArrowUpRight />
-                </span>
-              </a>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={trade.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="rounded-3xl bg-white p-7 sm:p-9"
+                  >
+                    <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-accent uppercase">
+                      {trade.place}
+                    </p>
+                    <p className="mt-4 text-xl leading-snug font-semibold tracking-tight text-neutral-950 sm:text-2xl">
+                      {trade.text}
+                    </p>
+                    <div className="mt-8 flex flex-wrap items-center gap-4">
+                      <a
+                        href={`/demander-un-devis?besoin=${trade.id}`}
+                        onClick={closeMenu}
+                        onPointerEnter={setFillOrigin}
+                        onPointerLeave={setFillOrigin}
+                        className="fill-btn fill-btn--dark inline-flex h-12 items-center gap-3 rounded-full py-1 pr-1 pl-5 text-sm font-medium"
+                      >
+                        Demander un devis
+                        <span className="fill-icon grid size-10 place-items-center rounded-full">
+                          <ArrowUpRight />
+                        </span>
+                      </a>
+                      <a
+                        href={trade.href}
+                        onClick={closeMenu}
+                        className="text-sm font-semibold text-neutral-950 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
+                      >
+                        Voir le détail
+                      </a>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-              <nav className="mt-8 flex flex-col" aria-label="Menu principal">
-                {results.length === 0 ? (
-                  <p className="text-neutral-500">Aucune section ne correspond.</p>
-                ) : (
-                  results.map((link, index) => (
-                    <MenuEntry
-                      key={link.href}
-                      link={link}
-                      index={index}
-                      onNavigate={closeMenu}
-                    />
-                  ))
-                )}
-              </nav>
-
-              <div className="mt-auto grid gap-6 pt-12 text-sm text-neutral-600 sm:grid-cols-3">
-                <p>{contact.address}</p>
+              <div className="mt-auto flex flex-wrap items-end justify-between gap-8 border-t border-black/10 pt-8 text-sm text-neutral-600">
+                <div>
+                  <p className="flex gap-5 font-semibold text-neutral-950">
+                    <Link href="/#accueil" onClick={closeMenu} className="hover:text-accent">
+                      Accueil
+                    </Link>
+                    <Link href="/#blog" onClick={closeMenu} className="hover:text-accent">
+                      Blog
+                    </Link>
+                  </p>
+                  <p className="mt-2 max-w-xs">{contact.address}</p>
+                </div>
                 <p>
                   {contact.phones.map((phone) => (
                     <a
                       key={phone}
                       href={`tel:${phone.replace(/\s/g, "")}`}
-                      className="block hover:text-neutral-950"
+                      className="block font-semibold text-neutral-950 hover:text-accent"
                     >
                       {phone}
                     </a>
                   ))}
-                </p>
-                <p>
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="hover:text-neutral-950"
-                  >
-                    {contact.email}
-                  </a>
                   <span className="mt-1 block">Ouvert {contact.hours}</span>
                 </p>
               </div>
@@ -334,53 +354,6 @@ function Chevron() {
         strokeLinejoin="round"
       />
     </svg>
-  );
-}
-
-function MenuEntry({
-  link,
-  index,
-  onNavigate,
-}: {
-  link: NavItem;
-  index: number;
-  onNavigate: () => void;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.04 * index, duration: 0.25 }}
-      className="border-b border-black/8 py-3"
-    >
-      <a
-        href={link.href}
-        onClick={onNavigate}
-        className="group flex items-baseline gap-4"
-      >
-        <span className="font-mono text-xs text-accent">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <span className="text-3xl font-semibold tracking-tight text-neutral-950 transition-colors group-hover:text-accent sm:text-4xl">
-          {link.label}
-        </span>
-      </a>
-      {link.children ? (
-        <ul className="mt-2 ml-12 flex flex-col gap-1">
-          {link.children.map((child) => (
-            <li key={child.href}>
-              <a
-                href={child.href}
-                onClick={onNavigate}
-                className="text-lg text-neutral-600 transition-colors hover:text-accent"
-              >
-                {child.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </motion.div>
   );
 }
 

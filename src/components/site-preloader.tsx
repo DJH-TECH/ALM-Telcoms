@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const STAGES = [
@@ -18,10 +19,10 @@ export function SitePreloader() {
 
   useLayoutEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      document.documentElement.classList.add("alm-pre-skip");
-      setVisible(false);
-    }
+    if (!reduced) return;
+    document.documentElement.classList.add("alm-pre-skip");
+    const frame = requestAnimationFrame(() => setVisible(false));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -36,10 +37,7 @@ export function SitePreloader() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = 1200;
 
-    if (reduced) {
-      setVisible(false);
-      return;
-    }
+    if (reduced) return;
 
     html.classList.add("alm-pre-lock");
 
@@ -145,7 +143,7 @@ export function SitePreloader() {
         <span className="alm-pre-tick is-bottom" aria-hidden="true" />
         <span className="alm-pre-tick is-left" aria-hidden="true" />
         <span className="alm-pre-brand">
-          <img src="/logo-mark.png" alt="" width={148} height={42} />
+          <Image src="/logo-mark.png" alt="" width={148} height={42} unoptimized />
         </span>
         <span className="alm-pre-meta">
           <i />
