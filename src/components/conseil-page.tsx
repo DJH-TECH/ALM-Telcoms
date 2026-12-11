@@ -3,8 +3,12 @@
 import { conseilPage } from "@/content/conseil";
 import type { PoleContent } from "@/content/pole";
 import { contact } from "@/content/nav";
+import { useScrollReveal } from "@/lib/use-scroll-reveal";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+
+const POLE_REVEAL =
+  ".sd-scope__head, .sd-job, .sd-wait__head, .sd-fibre, .sd-wait__panel, .sd-sla__head, .sd-step, .sd-proof, .sd-faq__label, .sd-q, .sd-more__head, .sd-card";
 
 function studyHref(subject: string) {
   return `mailto:${contact.email}?subject=${encodeURIComponent(subject)}`;
@@ -67,7 +71,9 @@ export function PolePage({ content }: { content: PoleContent }) {
   const [slaOn, setSlaOn] = useState(false);
   const locked = useRef(false);
   const announced = useRef(0);
+  const pageRef = useRef<HTMLDivElement>(null);
   const slaRef = useRef<HTMLOListElement>(null);
+  useScrollReveal(pageRef, POLE_REVEAL);
   const phone = contact.phones[0];
   const probe = probePoint(progress);
   const current = findings.find((item) => item.id === active) ?? null;
@@ -169,7 +175,7 @@ export function PolePage({ content }: { content: PoleContent }) {
   const foundCount = findings.filter((item) => progress >= item.at).length;
 
   return (
-    <div className="sd-page">
+    <div ref={pageRef} className="sd-page">
       <section className="sd is-js" aria-labelledby={`${content.id}-title`}>
         <div className="sd__container">
           <div className="sd__head">

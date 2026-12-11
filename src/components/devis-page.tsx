@@ -21,8 +21,12 @@ import {
 } from "@/content/devis";
 import { contact } from "@/content/nav";
 import { dakarClock, isOfficeOpen } from "@/lib/office-hours";
+import { useScrollReveal } from "@/lib/use-scroll-reveal";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
+
+const DEVIS_REVEAL =
+  ".dv__head, .dv-form, .dv-ticket, .dv-cover__copy, .dv-map, .dv-sos__grid > *, .dv-faq__intro, .dv-q, .dv-faq__stuck";
 
 type JobId = (typeof devisJobs)[number]["id"];
 type SiteId = (typeof devisSites)[number]["id"];
@@ -265,7 +269,7 @@ function DevisFaq() {
   return (
     <section className="dv-faq" aria-labelledby="devis-faq-title">
       <div className="dv__container dv-faq__layout">
-        <div className="dv-faq__intro">
+        <div className="dv-faq__intro" suppressHydrationWarning>
           <div className="dv-faq__kicker">
             <p className="dv-faq__pill">
               <i aria-hidden="true" />
@@ -290,6 +294,8 @@ function DevisFaq() {
               value={query}
               placeholder={devisFaq.search}
               aria-label={devisFaq.search}
+              data-form-type="other"
+              suppressHydrationWarning
               onChange={(event) => setQuery(event.target.value)}
             />
             <span className="dv-faq__count">{countLabel}</span>
@@ -301,6 +307,7 @@ function DevisFaq() {
                 type="button"
                 className={tag === filter.id ? "is-on" : undefined}
                 aria-pressed={tag === filter.id}
+                suppressHydrationWarning
                 onClick={() => setTag(filter.id)}
               >
                 {filter.label}
@@ -345,6 +352,8 @@ function DevisFaq() {
 }
 
 export function DevisPage() {
+  const pageRef = useRef<HTMLElement>(null);
+  useScrollReveal(pageRef, DEVIS_REVEAL);
   const params = useSearchParams();
   const besoin = params.get("besoin") ?? "";
   const sujet = params.get("sujet") ?? "";
@@ -560,7 +569,7 @@ export function DevisPage() {
   }
 
   return (
-    <main className="dv-page">
+    <main ref={pageRef} className="dv-page">
       <section className="dv-office" aria-labelledby="office-title">
         <div className="dv__container dv-office__grid">
           <div className="dv-office__copy">

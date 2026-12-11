@@ -2611,3 +2611,30 @@
     animation: none;
   }
 }
+
+.dv-page.is-reveal-ready .dv__head,
+.dv-page.is-reveal-ready .dv-form,
+.dv-page.is-reveal-ready .dv-ticket,
+.dv-page.is-reveal-ready .dv-cover__copy,
+.dv-page.is-reveal-ready .dv-map,
+.dv-page.is-reveal-ready .dv-sos__grid > *,
+.dv-page.is-reveal-ready .dv-faq__intro,
+.dv-page.is-reveal-ready .dv-q,
+.dv-page.is-reveal-ready .dv-faq__stuck {
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-d, 0ms),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-d, 0ms);
+}
+
+.dv-page.is-reveal-ready .dv__head:not(.is-in),
+.dv-page.is-reveal-ready .dv-form:not(.is-in),
+.dv-page.is-reveal-ready .dv-ticket:not(.is-in),
+.dv-page.is-reveal-ready .dv-cover__copy:not(.is-in),
+.dv-page.is-reveal-ready .dv-map:not(.is-in),
+.dv-page.is-reveal-ready .dv-sos__grid > :not(.is-in),
+.dv-page.is-reveal-ready .dv-faq__intro:not(.is-in),
+.dv-page.is-reveal-ready .dv-q:not(.is-in),
+.dv-page.is-reveal-ready .dv-faq__stuck:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}

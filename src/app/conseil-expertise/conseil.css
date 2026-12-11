@@ -430,3 +430,36 @@
   .sd-values__list { grid-template-columns: 1fr; }
   .sd-more__list { grid-template-columns: 1fr 1fr; }
 }
+
+.sd-page.is-reveal-ready .sd-scope__head,
+.sd-page.is-reveal-ready .sd-job,
+.sd-page.is-reveal-ready .sd-wait__head,
+.sd-page.is-reveal-ready .sd-fibre,
+.sd-page.is-reveal-ready .sd-wait__panel,
+.sd-page.is-reveal-ready .sd-sla__head,
+.sd-page.is-reveal-ready .sd-step,
+.sd-page.is-reveal-ready .sd-proof,
+.sd-page.is-reveal-ready .sd-faq__label,
+.sd-page.is-reveal-ready .sd-q,
+.sd-page.is-reveal-ready .sd-more__head,
+.sd-page.is-reveal-ready .sd-card {
+  transition:
+    opacity 0.65s var(--bx-ease) var(--reveal-d, 0ms),
+    transform 0.65s var(--bx-ease) var(--reveal-d, 0ms);
+}
+
+.sd-page.is-reveal-ready .sd-scope__head:not(.is-in),
+.sd-page.is-reveal-ready .sd-job:not(.is-in),
+.sd-page.is-reveal-ready .sd-wait__head:not(.is-in),
+.sd-page.is-reveal-ready .sd-fibre:not(.is-in),
+.sd-page.is-reveal-ready .sd-wait__panel:not(.is-in),
+.sd-page.is-reveal-ready .sd-sla__head:not(.is-in),
+.sd-page.is-reveal-ready .sd-step:not(.is-in),
+.sd-page.is-reveal-ready .sd-proof:not(.is-in),
+.sd-page.is-reveal-ready .sd-faq__label:not(.is-in),
+.sd-page.is-reveal-ready .sd-q:not(.is-in),
+.sd-page.is-reveal-ready .sd-more__head:not(.is-in),
+.sd-page.is-reveal-ready .sd-card:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}

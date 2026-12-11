@@ -138,9 +138,12 @@ export function SiteFooter() {
     const update = () => {
       const line = shaft.querySelector<HTMLElement>(".alm-depth");
       const rect = (line ?? strata).getBoundingClientRect();
-      const span = Math.max(rect.height - 90, 1);
-      const traveled = Math.min(Math.max(window.innerHeight * 0.62 - rect.top, 28), span);
-      const drill = Math.min(1, Math.max(0, (traveled - 28) / Math.max(span - 28, 1)));
+      const pageBottom = document.documentElement.scrollHeight;
+      const lineTopDoc = window.scrollY + rect.top;
+      const startScroll = Math.max(0, lineTopDoc - window.innerHeight * 0.62);
+      const endScroll = Math.max(startScroll + 1, pageBottom - window.innerHeight);
+      const drill = Math.min(1, Math.max(0, (window.scrollY - startScroll) / (endScroll - startScroll)));
+      const traveled = 28 + drill * Math.max(rect.height - 28, 1);
       shaft.style.setProperty("--drill", drill.toFixed(4));
       if (depthRef.current) depthRef.current.textContent = formatDepth(drill * 18);
       if (dugRef.current) {

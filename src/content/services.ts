@@ -63,7 +63,7 @@ export const services: readonly ServiceItem[] = [
     text: "Des programmes pour l’installation, les tests et la maintenance, avec un support technique dédié à vos déploiements.",
     summary: "Sessions pour l’installation, les tests et la maintenance.",
     tags: ["Installation", "Tests", "Maintenance"],
-    image: "/formation-alm.jpg",
+    image: "/reseaux-alm.jpg",
     imageAlt: "Ingénieurs ALM Telecoms en formation devant une mesure fibre",
     imagePosition: "center 72%",
     pins: [
@@ -129,7 +129,7 @@ export const services: readonly ServiceItem[] = [
     text: "Transport optique des liens, avec les équipements et les tests associés.",
     summary: "Transport optique et tests des liens.",
     tags: ["Transport", "Optique", "Tests"],
-    image: "/formation-alm.jpg",
+    image: "/reseaux-alm.jpg",
     imageAlt: "Ingénieurs ALM Telecoms en formation devant une mesure fibre",
     imagePosition: "center 62%",
     pins: [

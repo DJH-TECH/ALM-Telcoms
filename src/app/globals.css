@@ -1465,7 +1465,7 @@ html.alm-pre-skip .alm-pre {
 
 .alm-pre-brand img {
   width: auto;
-  height: 38px;
+  height: 52px;
   mix-blend-mode: multiply;
 }
 
@@ -1523,7 +1523,7 @@ html.alm-pre-skip .alm-pre {
   }
 
   .alm-pre-brand img {
-    height: 30px;
+    height: 40px;
   }
 
   .alm-pre-meta {
@@ -4119,14 +4119,19 @@ body {
 }
 
 .reel-caption span {
-  display: inline-block;
-  margin-bottom: 10px;
-  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
   font-family: var(--font-jetbrains), monospace;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 .reel-caption p {
@@ -7148,16 +7153,15 @@ body {
   top: 0;
   left: 50%;
   width: 4px;
-  height: calc(var(--drill) * (100% - 90px) + 28px);
+  height: calc(var(--drill) * (100% - 28px) + 28px);
   margin-left: -2px;
   border-radius: 0 0 2px 2px;
   background: var(--accent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
 .alm-depth-bit {
   position: absolute;
-  top: calc(var(--drill) * (100% - 90px) + 28px);
+  top: calc(var(--drill) * (100% - 28px) + 28px);
   left: 50%;
   display: flex;
   transform: translate(-50%, -14px);
@@ -7177,7 +7181,16 @@ body {
   height: 36px;
   color: var(--accent);
   stroke-width: 1.6;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+
+.alm-depth-bit svg path {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.alm-depth-bit svg path:last-child {
+  fill: none;
+  stroke: #fff;
 }
 
 .alm-depth-bit b {
@@ -7648,10 +7661,19 @@ body {
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease,
+    -webkit-text-stroke 0.3s ease;
 }
 
 .alm-rock span:hover {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1.5px) 0 0 / 7px 7px,
+    #bf471b;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-stroke: 1px #bf471b;
   transform: translateY(6%);
 }
 

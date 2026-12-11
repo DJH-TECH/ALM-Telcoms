@@ -29,7 +29,7 @@ export const heroSlides = [
     cta: { href: "/formation-audit", label: "Voir les formations" },
     secondary: { href: "/demander-un-devis?besoin=formation", label: "Parler à un expert" },
     visual: {
-      src: "/formation-alm.jpg",
+      src: "/reseaux-alm.jpg",
       alt: "Ingénieurs ALM Telecoms en formation devant une mesure fibre",
       caption: "Formation · Dakar",
       ringId: "formation-ring",

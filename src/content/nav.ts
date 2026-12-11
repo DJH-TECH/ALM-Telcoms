@@ -33,7 +33,7 @@ export const menuTrades = [
   },
   {
     id: "store",
-    href: "/#fiber-store",
+    href: "/fiber-store",
     label: "Fiber Store",
     text: "Câbles, coffrets, baies, mesure et soudure. Plus de 1 000 références en stock.",
     place: "France et Sénégal",
@@ -51,8 +51,8 @@ export const navLinks: NavItem[] = [
       { href: "/sav-maintenance", label: "SAV et Maintenance" },
     ],
   },
-  { href: "/#fiber-store", label: "Fiber Store" },
-  { href: "/#blog", label: "Blog" },
+  { href: "/fiber-store", label: "Fiber Store" },
+  { href: "/blog", label: "Blog" },
 ];
 
 export const socials = [

@@ -189,7 +189,7 @@ export const formationPage = {
     { time: "06", title: "Le support", text: "Un appui technique après la session, pour les déploiements qui suivent." },
   ],
   proof: {
-    image: "/formation-alm.jpg",
+    image: "/reseaux-alm.jpg",
     alt: "Ingénieurs ALM Telecoms en formation devant une mesure fibre",
     tag: "Formation · Dakar",
     title: "La formation au cœur du déploiement.",
