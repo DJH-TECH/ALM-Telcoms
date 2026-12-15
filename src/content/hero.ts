@@ -1,4 +1,6 @@
-export const heroSlides = [
+import type { Locale } from "@/lib/locale-types";
+
+const heroSlidesFr = [
   {
     id: "conseil",
     tab: "Conseil et Expertise",
@@ -60,3 +62,73 @@ export const heroSlides = [
     },
   },
 ] as const;
+
+const heroSlidesEn = [
+  {
+    id: "conseil",
+    tab: "Consulting & Expertise",
+    badge: "Consulting & Expertise",
+    lines: ["Your network,", "built to fit."],
+    accent: 1,
+    text: "From the study and architecture choice through to installation and maintenance of your fibre links.",
+    cta: { href: "/demander-un-devis", label: "Request a quote" },
+    secondary: { href: "#services", label: "View services" },
+    visual: {
+      src: "/conseil-alm.jpg",
+      alt: "ALM Telecoms engineers advising in front of the network",
+      caption: "Zone B · Dakar",
+      ringId: "conseil-ring",
+      ringText: "CONNECT • SUPPORT • INNOVATE • DAKAR • ",
+      title: "Fibre optics",
+      detail: "Consulting & expertise",
+      photoPosition: "center 40%",
+    },
+  },
+  {
+    id: "formation",
+    tab: "Training & Audit",
+    badge: "Training & Audit",
+    lines: ["Train your", "field teams."],
+    accent: 1,
+    text: "Programs for installation, testing and maintenance, with dedicated technical support for your deployments.",
+    cta: { href: "/formation-audit", label: "View training" },
+    secondary: { href: "/demander-un-devis?besoin=formation", label: "Talk to an expert" },
+    visual: {
+      src: "/reseaux-alm.jpg",
+      alt: "ALM Telecoms engineers training beside a fibre measurement",
+      caption: "Training · Dakar",
+      ringId: "formation-ring",
+      ringText: "TRAIN • AUDIT • SUPPORT • DAKAR • ",
+      title: "Training",
+      detail: "Audit and support",
+      photoPosition: "center 40%",
+    },
+  },
+  {
+    id: "sav",
+    tab: "After-sales & Maintenance",
+    badge: "After-sales & Maintenance",
+    lines: ["A laboratory", "in Dakar."],
+    accent: 1,
+    text: "Equipment checks and upkeep in our laboratory, to keep performance high and extend service life.",
+    cta: { href: "/sav-maintenance", label: "Discover after-sales" },
+    secondary: { href: "/demander-un-devis?besoin=sav", label: "Book a visit" },
+    visual: {
+      src: "/sav-labo.jpg",
+      alt: "ALM Telecoms engineers in the maintenance laboratory in Dakar",
+      caption: "Laboratory · Dakar",
+      ringId: "sav-ring",
+      ringText: "CHECK • MAINTAIN • REPAIR • DAKAR • ",
+      title: "Laboratory",
+      detail: "After-sales & maintenance",
+      photoPosition: "center 40%",
+    },
+  },
+] as const;
+
+export const heroSlidesByLocale = {
+  fr: heroSlidesFr,
+  en: heroSlidesEn,
+} as const;
+
+export const heroSlides = heroSlidesByLocale.fr;

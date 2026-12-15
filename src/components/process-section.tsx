@@ -1,6 +1,7 @@
 "use client";
 
-import { processIntro, processSteps } from "@/content/process";
+import { processIntroByLocale, processStepsByLocale } from "@/content/process";
+import { useLocalized } from "@/lib/locale";
 import { useEffect, useRef, useState } from "react";
 
 const slots = [0, 1, 2, 3, 4, 5];
@@ -56,6 +57,8 @@ function Check() {
 }
 
 export function ProcessSection() {
+  const processIntro = useLocalized(processIntroByLocale);
+  const processSteps = useLocalized(processStepsByLocale);
   const sectionRef = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
   const step = processSteps[index];

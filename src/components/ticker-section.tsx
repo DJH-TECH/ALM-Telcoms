@@ -1,22 +1,48 @@
-const credentials = [
-  "Membre WBBA",
-  "+10 ans d’expertise",
-  "8 partenaires officiels",
-  "6 pays couverts",
-  "1 000 références",
-  "Zone B · Dakar",
-] as const;
+"use client";
 
-const services = [
-  "Conseil et expertise",
-  "Formation et audit",
-  "SAV et maintenance",
-  "Fibre optique",
-  "Réseaux FTTx",
-  "Transmission optique",
-  "Audit et test",
-  "Fourniture d’équipements",
-] as const;
+import { useLocale } from "@/lib/locale";
+
+const credentialsByLocale = {
+  fr: [
+    "Membre WBBA",
+    "+10 ans d’expertise",
+    "8 partenaires officiels",
+    "6 pays couverts",
+    "1 000 références",
+    "Zone B · Dakar",
+  ],
+  en: [
+    "WBBA member",
+    "10+ years of expertise",
+    "8 official partners",
+    "6 countries covered",
+    "1,000 references",
+    "Zone B · Dakar",
+  ],
+} as const;
+
+const servicesByLocale = {
+  fr: [
+    "Conseil et expertise",
+    "Formation et audit",
+    "SAV et maintenance",
+    "Fibre optique",
+    "Réseaux FTTx",
+    "Transmission optique",
+    "Audit et test",
+    "Fourniture d’équipements",
+  ],
+  en: [
+    "Consulting & expertise",
+    "Training & audit",
+    "After-sales & maintenance",
+    "Fibre optics",
+    "FTTx networks",
+    "Optical transmission",
+    "Audit & testing",
+    "Equipment supply",
+  ],
+} as const;
 
 function Ribbon({
   items,
@@ -46,10 +72,15 @@ function Ribbon({
 }
 
 export function TickerSection() {
+  const { locale, t } = useLocale();
+
   return (
-    <section className="ticker-section" aria-label="Savoir-faire et repères ALM Telecoms">
-      <Ribbon items={credentials} tone="dark" />
-      <Ribbon items={services} tone="accent" />
+    <section
+      className="ticker-section"
+      aria-label={t("Savoir-faire et repères ALM Telecoms", "ALM Telecoms expertise and landmarks")}
+    >
+      <Ribbon items={credentialsByLocale[locale]} tone="dark" />
+      <Ribbon items={servicesByLocale[locale]} tone="accent" />
     </section>
   );
 }

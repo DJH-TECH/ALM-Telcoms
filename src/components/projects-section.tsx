@@ -2,28 +2,38 @@
 
 import {
   mapPlaces,
-  projectKinds,
-  projectPhases,
-  projects,
-  projectsIntro,
+  projectKindsByLocale,
+  projectPhasesByLocale,
+  projectsByLocale,
+  projectsIntroByLocale,
   type Project,
   type ProjectKind,
 } from "@/content/projects";
+import { useLocale, useLocalized } from "@/lib/locale";
 import Image from "next/image";
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 
-type FilterId = (typeof projectKinds)[number]["id"];
+type FilterId = "all" | ProjectKind;
 
 export function ProjectsSection() {
+  const { locale, t } = useLocale();
+  const projectKinds = useLocalized(projectKindsByLocale);
+  const projectPhases = useLocalized(projectPhasesByLocale);
+  const projects = useLocalized(projectsByLocale);
+  const projectsIntro = useLocalized(projectsIntroByLocale);
   const [filter, setFilter] = useState<FilterId>("all");
   const [activeId, setActiveId] = useState(projects[0].id);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [coords, setCoords] = useState<string>(projectsIntro.coords);
   const [split, setSplit] = useState(58);
 
+  useEffect(() => {
+    setCoords(projectsIntro.coords);
+  }, [locale, projectsIntro.coords]);
+
   const visible = useMemo(
     () => projects.filter((project) => filter === "all" || project.kind === filter),
-    [filter],
+    [filter, projects],
   );
 
   const active = visible.find((project) => project.id === activeId) ?? visible[0] ?? projects[0];
@@ -36,8 +46,9 @@ export function ProjectsSection() {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
-    const lat = (14.82 - y * 0.18).toFixed(4).replace(".", ",");
-    const lng = (17.58 - x * 0.2).toFixed(4).replace(".", ",");
+    const sep = locale === "en" ? "." : ",";
+    const lat = (14.82 - y * 0.18).toFixed(4).replace(".", sep);
+    const lng = (17.58 - x * 0.2).toFixed(4).replace(".", sep);
     setCoords(`${lat}° N  ·  ${lng}° W`);
   }
 
@@ -182,6 +193,7 @@ export function ProjectsSection() {
             total={visible.length}
             split={split}
             onSplit={setSplit}
+            projectPhases={projectPhases}
             onStep={(direction) => {
               const list = visible.length ? visible : projects;
               const current = Math.max(0, list.findIndex((item) => item.id === active.id));
@@ -201,17 +213,20 @@ function CaseFile({
   split,
   onSplit,
   onStep,
+  projectPhases,
 }: {
   project: Project;
   total: number;
   split: number;
   onSplit: (value: number) => void;
   onStep: (direction: -1 | 1) => void;
+  projectPhases: readonly string[];
 }) {
+  const { t } = useLocale();
   const kindLabel: Record<ProjectKind, string> = {
-    fibre: "Fibre",
+    fibre: t("Fibre", "Fibre"),
     fttx: "FTTx",
-    maintenance: "Maintenance",
+    maintenance: t("Maintenance", "Maintenance"),
   };
   const done = project.phase >= projectPhases.length - 1;
   const progress = (project.phase / (projectPhases.length - 1)) * 100;
@@ -219,7 +234,7 @@ function CaseFile({
   return (
     <article className="proj-case" aria-live="polite">
       <p className="proj-case-kicker">
-        Dossier <b>{project.code}</b> / {String(projects.length).padStart(2, "0")}
+        {t("Dossier", "File")} <b>{project.code}</b> / {String(total).padStart(2, "0")}
       </p>
       <div
         className="proj-compare"
@@ -227,16 +242,16 @@ function CaseFile({
       >
         <Image src={project.after} alt="" fill quality={75} sizes="(min-width: 1100px) 520px, 100vw" />
         <Image src={project.before} alt="" fill quality={75} sizes="(min-width: 1100px) 520px, 100vw" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} />
-        <span className="proj-compare-tag is-before">Avant</span>
-        <span className="proj-compare-tag is-after">Après</span>
+        <span className="proj-compare-tag is-before">{t("Avant", "Before")}</span>
+        <span className="proj-compare-tag is-after">{t("Après", "After")}</span>
         <span className="proj-handle" aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <path d="M9.5 7 5 12l4.5 5M14.5 7 19 12l-4.5 5" />
           </svg>
         </span>
-        <span className="proj-hint">Faites glisser pour comparer</span>
+        <span className="proj-hint">{t("Faites glisser pour comparer", "Drag to compare")}</span>
         <label className="proj-split">
-          <span className="sr-only">Glisser pour comparer avant et après</span>
+          <span className="sr-only">{t("Glisser pour comparer avant et après", "Drag to compare before and after")}</span>
           <input
             type="range"
             min={8}
@@ -261,21 +276,25 @@ function CaseFile({
       <p className="proj-copy">{project.text}</p>
       <dl className="proj-facts">
         <div>
-          <dt>Linéaire</dt>
+          <dt>{t("Linéaire", "Span")}</dt>
           <dd>{project.value}</dd>
         </div>
         <div>
-          <dt>Durée</dt>
+          <dt>{t("Durée", "Duration")}</dt>
           <dd>{project.duration}</dd>
         </div>
         <div>
-          <dt>Périmètre</dt>
+          <dt>{t("Périmètre", "Scope")}</dt>
           <dd>{project.scope}</dd>
         </div>
       </dl>
       <div className="proj-phase-head">
-        <p>Phase du chantier</p>
-        <span>{done ? "Terminé" : `En cours · ${Math.round(progress)}%`}</span>
+        <p>{t("Phase du chantier", "Project phase")}</p>
+        <span>
+          {done
+            ? t("Terminé", "Done")
+            : t(`En cours · ${Math.round(progress)}%`, `In progress · ${Math.round(progress)}%`)}
+        </span>
       </div>
       <ol className="proj-phases" style={{ ["--phase" as string]: String(progress / 100) }}>
         {projectPhases.map((phase, phaseIndex) => (
@@ -286,7 +305,7 @@ function CaseFile({
       </ol>
       <div className="proj-case-foot">
         <a className="proj-cta" href="#contact">
-          Voir le chantier
+          {t("Voir le chantier", "View the site")}
           <i aria-hidden="true">
             <svg viewBox="0 0 16 16">
               <path d="M4.5 11.5 11.5 4.5M6.5 4.5h5v5" />
@@ -294,12 +313,12 @@ function CaseFile({
           </i>
         </a>
         <div className="proj-steps">
-          <button type="button" aria-label="Chantier précédent" disabled={total < 2} onClick={() => onStep(-1)}>
+          <button type="button" aria-label={t("Chantier précédent", "Previous site")} disabled={total < 2} onClick={() => onStep(-1)}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M10 3.5 5.5 8 10 12.5" />
             </svg>
           </button>
-          <button type="button" aria-label="Chantier suivant" disabled={total < 2} onClick={() => onStep(1)}>
+          <button type="button" aria-label={t("Chantier suivant", "Next site")} disabled={total < 2} onClick={() => onStep(1)}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M6 3.5 10.5 8 6 12.5" />
             </svg>

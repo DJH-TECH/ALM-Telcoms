@@ -1,6 +1,7 @@
 "use client";
 
-import { voiceNotes, voicesIntro } from "@/content/voices";
+import { voiceNotesByLocale, voicesIntroByLocale } from "@/content/voices";
+import { useLocale, useLocalized } from "@/lib/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const SPEEDS = [1, 1.5, 2] as const;
@@ -21,12 +22,13 @@ const VOICE_NAME: Record<string, string> = {
   sow: "Hortense",
 };
 
-function voiceFor(id: string) {
+function voiceFor(id: string, locale: "fr" | "en") {
   const voices = window.speechSynthesis.getVoices();
   const wanted = VOICE_NAME[id];
+  const prefix = locale === "en" ? "en" : "fr";
   return (
-    voices.find((voice) => voice.lang.toLowerCase().startsWith("fr") && voice.name.includes(wanted)) ||
-    voices.find((voice) => voice.lang.toLowerCase().startsWith("fr")) ||
+    voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix) && voice.name.includes(wanted)) ||
+    voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix)) ||
     null
   );
 }
@@ -80,6 +82,9 @@ function quoteWords(text: string) {
 }
 
 export function VoicesSection() {
+  const { locale, t } = useLocale();
+  const voicesIntro = useLocalized(voicesIntroByLocale);
+  const voiceNotes = useLocalized(voiceNotesByLocale);
   const [index, setIndex] = useState(0);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -232,11 +237,11 @@ export function VoicesSection() {
         return;
       }
       const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
-      utterance.lang = "fr-FR";
+      utterance.lang = locale === "en" ? "en-GB" : "fr-FR";
       utterance.rate = SPEEDS[speedRef.current];
       utterance.pitch = PITCH[current.id] ?? 1;
       utterance.volume = 1;
-      const voice = voiceFor(current.id);
+      const voice = voiceFor(current.id, locale);
       if (voice) utterance.voice = voice;
       utterance.onboundary = (event) => {
         if (id !== speakId.current) return;
@@ -462,13 +467,13 @@ export function VoicesSection() {
                 <span>{formatTime(note.duration)}</span>
               </p>
               <div className="vox-btns">
-                <button type="button" className="vox-btn" aria-label="Message précédent" onClick={() => openNote((index + voiceNotes.length - 1) % voiceNotes.length, playing)}>
+                <button type="button" className="vox-btn" aria-label={t("Message précédent", "Previous message")} onClick={() => openNote((index + voiceNotes.length - 1) % voiceNotes.length, playing)}>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M11 6 5 12l6 6V6z" />
                     <path d="M19 6l-6 6 6 6V6z" />
                   </svg>
                 </button>
-                <button type="button" className="vox-play" aria-label={playing ? "Mettre en pause" : "Lire le message"} onClick={togglePlay}>
+                <button type="button" className="vox-play" aria-label={playing ? t("Mettre en pause", "Pause") : t("Lire le message", "Play message")} onClick={togglePlay}>
                   <svg className="is-play" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M8 5v14l12-7z" />
                   </svg>
@@ -476,7 +481,7 @@ export function VoicesSection() {
                     <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
                   </svg>
                 </button>
-                <button type="button" className="vox-btn" aria-label="Message suivant" onClick={() => openNote((index + 1) % voiceNotes.length, playing)}>
+                <button type="button" className="vox-btn" aria-label={t("Message suivant", "Next message")} onClick={() => openNote((index + 1) % voiceNotes.length, playing)}>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m5 6 6 6-6 6V6z" />
                     <path d="m13 6 6 6-6 6V6z" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/lib/locale";
 import { useLayoutEffect, useRef } from "react";
 
 function clamp(value: number, min: number, max: number) {
@@ -10,7 +11,16 @@ function ease(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
+const TERRAIN_VIDEO = "/terrain-alm.webm";
+
+function ensureTerrainSrc(video: HTMLVideoElement) {
+  if (video.getAttribute("src")) return;
+  video.preload = "metadata";
+  video.src = TERRAIN_VIDEO;
+}
+
 export function ReelSection() {
+  const { t } = useLocale();
   const sectionRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -33,8 +43,7 @@ export function ReelSection() {
     const arm = new IntersectionObserver(
       (entries) => {
         if (!video || !entries[0]?.isIntersecting || video.getAttribute("src")) return;
-        video.preload = "metadata";
-        video.src = "/terrain-alm.mp4";
+        ensureTerrainSrc(video);
         arm.disconnect();
       },
       { rootMargin: "600px 0px" },
@@ -44,10 +53,7 @@ export function ReelSection() {
       (entries) => {
         if (!video) return;
         if (entries[0]?.isIntersecting) {
-          if (!video.getAttribute("src")) {
-            video.preload = "metadata";
-            video.src = "/terrain-alm.mp4";
-          }
+          ensureTerrainSrc(video);
           video.play().catch(() => undefined);
         } else video.pause();
       },
@@ -80,10 +86,7 @@ export function ReelSection() {
     };
     const toggleVideo = () => {
       if (!video) return;
-      if (!video.getAttribute("src")) {
-        video.preload = "metadata";
-        video.src = "/terrain-alm.mp4";
-      }
+      ensureTerrainSrc(video);
       if (video.paused) video.play().catch(() => undefined);
       else video.pause();
     };
@@ -228,26 +231,28 @@ export function ReelSection() {
       <div className="reel-pin">
         <div className="reel-stage">
           <h2 id="reel-title" className="reel-title">
-            <span className="reel-word is-l">Venez nous</span>
-            <span className="reel-word is-r">voir au travail</span>
+            <span className="reel-word is-l">{t("Venez nous", "Come see us")}</span>
+            <span className="reel-word is-r">{t("voir au travail", "at work")}</span>
           </h2>
           <span className="reel-tag is-top">
             <i />
             Zone B · Dakar
           </span>
           <span className="reel-tag is-bottom">
-            Défilez pour voir le terrain <b>↓</b>
+            {t("Défilez pour voir le terrain", "Scroll to see the field")} <b>↓</b>
           </span>
           <div className="reel-frame">
             <video
               className="reel-photo"
-              src="/terrain-alm.mp4"
-              poster="/conseil-alm.jpg"
+              poster="/terrain-poster.jpg"
               muted
               playsInline
               loop
-              preload="metadata"
-              aria-label="Équipe ALM Telecoms au travail, à Dakar"
+              preload="none"
+              aria-label={t(
+                "Équipe ALM Telecoms au travail, à Dakar",
+                "ALM Telecoms team at work in Dakar",
+              )}
             />
             <div className="reel-shade" aria-hidden="true" />
             <div className="reel-hud">
@@ -272,7 +277,11 @@ export function ReelSection() {
                 </div>
                 <div className="reel-hud-tools">
                   <small>Fibre · FTTx · Dakar</small>
-                  <button type="button" data-reel-toggle aria-label="Lecture ou pause">
+                  <button
+                    type="button"
+                    data-reel-toggle
+                    aria-label={t("Lecture ou pause", "Play or pause")}
+                  >
                     <svg className="is-pause" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M8 5v14M16 5v14" />
                     </svg>
@@ -284,21 +293,26 @@ export function ReelSection() {
               </div>
               <div className="reel-hud-bottom">
                 <div className="reel-caption">
-                  <span>Sur le terrain · Dakar</span>
+                  <span>{t("Sur le terrain · Dakar", "On site · Dakar")}</span>
                   <p>
-                    De la première étude
+                    {t("De la première étude", "From the first study")}
                     <br />
-                    au raccordement.
+                    {t("au raccordement.", "to the handover.")}
                   </p>
                 </div>
-                <button type="button" className="reel-play" data-reel-toggle aria-label="Lire la vidéo du terrain">
+                <button
+                  type="button"
+                  className="reel-play"
+                  data-reel-toggle
+                  aria-label={t("Lire la vidéo du terrain", "Play the field video")}
+                >
                   <svg className="reel-play-ring" viewBox="0 0 120 120" aria-hidden="true">
                     <defs>
                       <path id="reel-circle" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
                     </defs>
                     <text>
                       <textPath href="#reel-circle" textLength="276" lengthAdjust="spacing">
-                        TERRAIN · DAKAR · FIBRE · ALM ·
+                        {t("TERRAIN · DAKAR · FIBRE · ALM ·", "FIELD · DAKAR · FIBRE · ALM ·")}
                       </textPath>
                     </text>
                   </svg>
@@ -308,26 +322,26 @@ export function ReelSection() {
                     </svg>
                   </span>
                 </button>
-                <div className="reel-chapters" role="group" aria-label="Étapes">
+                <div className="reel-chapters" role="group" aria-label={t("Étapes", "Stages")}>
                   <button type="button" className="reel-chapter" data-at="0">
                     <i />
                     <b>01</b>
-                    <span>Étude</span>
+                    <span>{t("Étude", "Study")}</span>
                   </button>
                   <button type="button" className="reel-chapter" data-at="0.25">
                     <i />
                     <b>02</b>
-                    <span>Installation</span>
+                    <span>{t("Installation", "Installation")}</span>
                   </button>
                   <button type="button" className="reel-chapter" data-at="0.5">
                     <i />
                     <b>03</b>
-                    <span>Mesure</span>
+                    <span>{t("Mesure", "Testing")}</span>
                   </button>
                   <button type="button" className="reel-chapter" data-at="0.75">
                     <i />
                     <b>04</b>
-                    <span>Suivi</span>
+                    <span>{t("Suivi", "Follow-up")}</span>
                   </button>
                 </div>
               </div>

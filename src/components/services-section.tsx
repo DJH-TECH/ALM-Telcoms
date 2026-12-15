@@ -1,12 +1,20 @@
 "use client";
 
-import { services, servicesCta, servicesIntro } from "@/content/services";
+import {
+  servicesByLocale,
+  servicesCtaByLocale,
+  servicesIntroByLocale,
+} from "@/content/services";
+import { useLocalized } from "@/lib/locale";
 import Image from "next/image";
 import { useEffect, useRef, useState, type SVGProps } from "react";
 
 const icons = [ConsultIcon, TrainIcon, LabIcon, NetworkIcon, FibreIcon, StockIcon];
 
 export function ServicesSection() {
+  const services = useLocalized(servicesByLocale);
+  const servicesCta = useLocalized(servicesCtaByLocale);
+  const servicesIntro = useLocalized(servicesIntroByLocale);
   const [active, setActive] = useState(0);
   const cards = useRef<(HTMLElement | null)[]>([]);
   const lock = useRef(0);

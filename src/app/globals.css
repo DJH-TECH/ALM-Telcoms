@@ -350,6 +350,65 @@ main {
   }
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f9f7f2;
+}
+
+.lang-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #6b6f76;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.lang-switch__flag {
+  width: 18px;
+  height: 13px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(15, 17, 21, 0.12);
+}
+
+.lang-switch__btn:hover {
+  color: #0f1115;
+}
+
+.lang-switch__btn.is-active {
+  background: #0f1115;
+  color: #fff;
+}
+
+.lang-switch__btn.is-active .lang-switch__flag {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+@media (min-width: 640px) {
+  .lang-switch {
+    height: 48px;
+  }
+
+  .lang-switch__btn {
+    height: 40px;
+  }
+}
+
 .icon-btn {
   transition:
     background 0.3s,
@@ -2580,7 +2639,7 @@ body {
 
 .svc-section {
   scroll-margin-top: 96px;
-  padding: 88px 0 80px;
+  padding: 40px 0 80px;
   overflow-x: clip;
   background-color: #f2f0eb;
   background-image:
@@ -3351,7 +3410,7 @@ body {
 
 @media (max-width: 720px) {
   .svc-section {
-    padding: 64px 0 56px;
+    padding: 32px 0 56px;
   }
 
   .svc-title {
@@ -3421,7 +3480,7 @@ body {
 
 .store-section {
   scroll-margin-top: 96px;
-  padding: 88px 0 96px;
+  padding: 40px 0 96px;
   background-color: #f2f0eb;
   background-image:
     linear-gradient(to right, rgba(20, 20, 20, 0.05) 1px, transparent 1px),
@@ -3736,7 +3795,7 @@ body {
 
 @media (max-width: 560px) {
   .store-section {
-    padding: 64px 0 72px;
+    padding: 32px 0 72px;
   }
 
   .store-title {
@@ -4325,7 +4384,7 @@ body {
 
 .proj {
   scroll-margin-top: 96px;
-  padding: 88px 0 96px;
+  padding: 88px 0 40px;
   background-color: #f2f0eb;
   background-image:
     linear-gradient(to right, rgba(20, 20, 20, 0.05) 1px, transparent 1px),
@@ -5892,7 +5951,7 @@ body {
 
 .crew {
   scroll-margin-top: 96px;
-  padding: 88px 0 96px;
+  padding: 40px 0 96px;
   background: #f3f1ec;
   color: #141414;
 }

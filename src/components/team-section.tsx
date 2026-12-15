@@ -1,6 +1,7 @@
 "use client";
 
-import { teamIntro, teamPasses } from "@/content/team";
+import { teamIntroByLocale, teamPassesByLocale } from "@/content/team";
+import { useLocale, useLocalized } from "@/lib/locale";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
@@ -57,6 +58,9 @@ function Check() {
 }
 
 export function TeamSection() {
+  const { t } = useLocale();
+  const teamIntro = useLocalized(teamIntroByLocale);
+  const teamPasses = useLocalized(teamPassesByLocale);
   const [openId, setOpenId] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const kickRef = useRef<(index: number, force: number) => void>(() => {});
@@ -188,7 +192,14 @@ export function TeamSection() {
                       data-edge={pass.edge || undefined}
                       style={{ ["--drop" as string]: `${pass.drop}px` }}
                       aria-pressed={open}
-                      aria-label={open ? `Retourner le laissez-passer de ${fullName}` : `Ouvrir le laissez-passer de ${fullName}, ${pass.role}`}
+                      aria-label={
+                        open
+                          ? t(`Retourner le laissez-passer de ${fullName}`, `Flip ${fullName}'s pass`)
+                          : t(
+                              `Ouvrir le laissez-passer de ${fullName}, ${pass.role}`,
+                              `Open ${fullName}'s pass, ${pass.role}`,
+                            )
+                      }
                       onClick={(event) => {
                         const passes = listRef.current?.querySelectorAll(".crew-pass");
                         const index = passes ? [...passes].indexOf(event.currentTarget) : -1;
@@ -240,11 +251,11 @@ export function TeamSection() {
                           </ul>
                           <span className="crew-stats">
                             <span>
-                              Années
+                              {t("Années", "Years")}
                               <b>{pass.years}</b>
                             </span>
                             <span>
-                              Projets
+                              {t("Projets", "Projects")}
                               <b>{pass.projects}</b>
                             </span>
                           </span>

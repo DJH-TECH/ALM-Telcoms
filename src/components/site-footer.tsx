@@ -1,48 +1,86 @@
 "use client";
 
 import { contact, socials } from "@/content/nav";
+import { projectsIntroByLocale } from "@/content/projects";
+import { useLocale, useLocalized } from "@/lib/locale";
 import { isOfficeOpen } from "@/lib/office-hours";
-import { projectsIntro } from "@/content/projects";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-const columns = [
-  {
-    title: "Services",
-    links: [
-      { href: "/conseil-expertise", label: "Conseil et expertise" },
-      { href: "/formation-audit", label: "Formation et audit" },
-      { href: "/sav-maintenance", label: "SAV et maintenance" },
-      { href: "/#fiber-store", label: "Fiber Store", badge: "Stock" },
-    ],
-  },
-  {
-    title: "Entreprise",
-    links: [
-      { href: "/#a-propos", label: "À propos" },
-      { href: "/#projets", label: "Projets" },
-      { href: "/#equipe", label: "Équipe" },
-      { href: "/#methode", label: "Méthode" },
-    ],
-  },
-  {
-    title: "Ressources",
-    links: [
-      { href: "/#blog", label: "Blog" },
-      { href: "/demander-un-devis", label: "Demander un devis", badge: "Devis" },
-      { href: `mailto:${contact.email}`, label: "Écrire au bureau" },
-      { href: "/#accueil", label: "Retour à l'accueil" },
-    ],
-  },
-] as const;
+const columnsByLocale = {
+  fr: [
+    {
+      title: "Services",
+      links: [
+        { href: "/conseil-expertise", label: "Conseil et expertise" },
+        { href: "/formation-audit", label: "Formation et audit" },
+        { href: "/sav-maintenance", label: "SAV et maintenance" },
+        { href: "/#fiber-store", label: "Fiber Store", badge: "Stock" },
+      ],
+    },
+    {
+      title: "Entreprise",
+      links: [
+        { href: "/#a-propos", label: "À propos" },
+        { href: "/#projets", label: "Projets" },
+        { href: "/#equipe", label: "Équipe" },
+      ],
+    },
+    {
+      title: "Ressources",
+      links: [
+        { href: "/#blog", label: "Blog" },
+        { href: "/demander-un-devis", label: "Demander un devis", badge: "Devis" },
+        { href: `mailto:${contact.email}`, label: "Écrire au bureau" },
+        { href: "/#accueil", label: "Retour à l'accueil" },
+      ],
+    },
+  ],
+  en: [
+    {
+      title: "Services",
+      links: [
+        { href: "/conseil-expertise", label: "Consulting & expertise" },
+        { href: "/formation-audit", label: "Training & audit" },
+        { href: "/sav-maintenance", label: "After-sales & maintenance" },
+        { href: "/#fiber-store", label: "Fiber Store", badge: "Stock" },
+      ],
+    },
+    {
+      title: "Company",
+      links: [
+        { href: "/#a-propos", label: "About" },
+        { href: "/#projets", label: "Projects" },
+        { href: "/#equipe", label: "Team" },
+      ],
+    },
+    {
+      title: "Resources",
+      links: [
+        { href: "/#blog", label: "Blog" },
+        { href: "/demander-un-devis", label: "Request a quote", badge: "Quote" },
+        { href: `mailto:${contact.email}`, label: "Email the office" },
+        { href: "/#accueil", label: "Back to home" },
+      ],
+    },
+  ],
+} as const;
 
-const cores = [
-  { title: "WBBA", detail: "Membre", color: "#bf471b" },
-  { title: "+10 ans", detail: "Expertise", color: "#ffffff" },
-  { title: "1 000", detail: "Références", color: "#f6e2d6" },
-  { title: "6 pays", detail: "Couverts", color: "#8d3012" },
-] as const;
+const coresByLocale = {
+  fr: [
+    { title: "WBBA", detail: "Membre", color: "#bf471b" },
+    { title: "+10 ans", detail: "Expertise", color: "#ffffff" },
+    { title: "1 000", detail: "Références", color: "#f6e2d6" },
+    { title: "6 pays", detail: "Couverts", color: "#8d3012" },
+  ],
+  en: [
+    { title: "WBBA", detail: "Member", color: "#bf471b" },
+    { title: "10+ yrs", detail: "Expertise", color: "#ffffff" },
+    { title: "1,000", detail: "References", color: "#f6e2d6" },
+    { title: "6 countries", detail: "Covered", color: "#8d3012" },
+  ],
+} as const;
 
 const rockWord = "ALM-TELECOMS";
 const coordsCopy = "14.7167° N, 17.4677° W";
@@ -55,17 +93,16 @@ function formatDepth(meters: number) {
   return `−${meters.toFixed(1).replace(".", ",")} m`;
 }
 
-const gateClosed = "Porte fermée";
-const gateOpenLabel = "Porte ouverte";
-
 export function SiteFooter() {
+  const { locale, t } = useLocale();
+  const columns = columnsByLocale[locale];
+  const cores = coresByLocale[locale];
+  const projectsIntro = useLocalized(projectsIntroByLocale);
   const strataRef = useRef<HTMLDivElement>(null);
   const shaftRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLElement>(null);
   const dugRef = useRef<HTMLElement>(null);
-  const gateRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<boolean | null>(null);
-  const [gateOpen, setGateOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [year, setYear] = useState<number | null>(null);
 
@@ -79,52 +116,6 @@ export function SiteFooter() {
     return () => {
       cancelAnimationFrame(frame);
       window.clearInterval(timer);
-    };
-  }, []);
-
-  useEffect(() => {
-    const gate = gateRef.current;
-    const button = gate?.querySelector<HTMLAnchorElement>("[data-gate-btn]");
-    if (!gate || !button) return;
-
-    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const openGate = () => setGateOpen(true);
-    const closeGate = () => setGateOpen(false);
-
-    const onLeave = () => {
-      if (document.activeElement !== button) closeGate();
-    };
-    const onBlur = () => {
-      if (canHover) closeGate();
-    };
-
-    if (canHover) {
-      button.addEventListener("mouseenter", openGate);
-      button.addEventListener("mouseleave", onLeave);
-    }
-    button.addEventListener("focus", openGate);
-    button.addEventListener("blur", onBlur);
-
-    let observer: IntersectionObserver | undefined;
-    if (!canHover && "IntersectionObserver" in window) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (!entries[0]?.isIntersecting) return;
-          observer?.disconnect();
-          window.setTimeout(openGate, reduced ? 0 : 900);
-        },
-        { threshold: 0.6 },
-      );
-      observer.observe(button);
-    }
-
-    return () => {
-      button.removeEventListener("mouseenter", openGate);
-      button.removeEventListener("mouseleave", onLeave);
-      button.removeEventListener("focus", openGate);
-      button.removeEventListener("blur", onBlur);
-      observer?.disconnect();
     };
   }, []);
 
@@ -184,47 +175,6 @@ export function SiteFooter() {
 
   return (
     <footer id="contact" className="alm-foot">
-      <section
-        className={`alm-gate${gateOpen ? " is-open" : ""}`}
-        ref={gateRef}
-        aria-label="Entrée du site"
-      >
-        <div className="alm-foot-wrap alm-gate-inner">
-          <div className="alm-gate-text">
-            <p className="alm-gate-kicker">
-              <span className="badge-dot" aria-hidden="true" />
-              Entrée du site
-            </p>
-            <h2>
-              Vous avez un réseau qui a besoin de nous ? Commençons <em>les travaux.</em>
-            </h2>
-          </div>
-
-          <div className="alm-gate-actions">
-            <div className="alm-barrier" aria-hidden="true">
-              <span className="alm-barrier-arm">
-                <i />
-              </span>
-              <span className="alm-barrier-post">
-                <b className="alm-barrier-light" />
-              </span>
-              <span className="alm-barrier-sign">{gateOpen ? gateOpenLabel : gateClosed}</span>
-            </div>
-            <a className="alm-gate-btn" href="#bureau" data-gate-btn="">
-              <span>Démarrer un projet</span>
-              <span className="alm-gate-btn-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M7 17 17 7M8 7h9v9" />
-                </svg>
-              </span>
-            </a>
-            <a className="alm-gate-call" href={telHref(contact.phones[0])}>
-              ou appelez le bureau du site au <b>{contact.phones[0]}</b>
-            </a>
-          </div>
-        </div>
-      </section>
-
       <div className="alm-shaft" ref={shaftRef}>
       <div className="alm-ground">
         <div className="alm-foot-wrap">
@@ -247,11 +197,14 @@ export function SiteFooter() {
                 <Image src="/logo-mark-light.png" alt="" width={132} height={97} />
               </Link>
               <p>
-                Conseil, formation et maintenance des réseaux fibre, pour les liens qui portent le trafic. Depuis Dakar.
+                {t(
+                  "Conseil, formation et maintenance des réseaux fibre, pour les liens qui portent le trafic. Depuis Dakar.",
+                  "Consulting, training and fibre network maintenance for the links that carry traffic. From Dakar.",
+                )}
               </p>
             </div>
 
-            <nav className="alm-foot-cols" aria-label="Pied de page">
+            <nav className="alm-foot-cols" aria-label={t("Pied de page", "Footer")}>
               {columns.map((column) => (
                 <div className="alm-foot-col" key={column.title}>
                   <h3>{column.title}</h3>
@@ -271,20 +224,20 @@ export function SiteFooter() {
           </div>
         </section>
 
-        <section className="alm-stratum is-b" id="bureau" aria-label="Coordonnées">
+        <section className="alm-stratum is-b" id="bureau" aria-label={t("Coordonnées", "Contact details")}>
           <svg className="alm-seam" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 40V22c80-10 150 8 240-2s170-16 260-6 150 14 250 2 180-18 280-8 150 14 230 4 120-10 180-4v32z" />
           </svg>
           <div className="alm-foot-wrap alm-stratum-inner">
             <header className="alm-stratum-tag">
               <b>B</b>
-              <span>Bureau Dakar</span>
+              <span>{t("Bureau Dakar", "Dakar office")}</span>
               <small>−1,5 → −6,0 m</small>
             </header>
 
             <div className="alm-office">
               <div className="alm-office-main">
-                <span className="alm-office-label">Bureau</span>
+                <span className="alm-office-label">{t("Bureau", "Office")}</span>
                 <a className="alm-office-phone" href={telHref(contact.phones[0])}>
                   {contact.phones[0]}
                 </a>
@@ -297,37 +250,46 @@ export function SiteFooter() {
               </div>
 
               <address className="alm-office-addr">
-                <span className="alm-office-label">Passez nous voir</span>
+                <span className="alm-office-label">{t("Passez nous voir", "Come see us")}</span>
                 Zone B lot 127
                 <br />
-                en face ENA
+                {t("en face ENA", "facing ENA")}
                 <br />
-                Dakar, Sénégal
+                {t("Dakar, Sénégal", "Dakar, Senegal")}
                 <button
                   className="alm-coords"
                   type="button"
                   onClick={copyCoords}
-                  aria-label={`Copier les coordonnées ${projectsIntro.coords}`}
+                  aria-label={t(
+                    `Copier les coordonnées ${projectsIntro.coords}`,
+                    `Copy coordinates ${projectsIntro.coords}`,
+                  )}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" />
                     <circle cx="12" cy="10" r="2.5" />
                   </svg>
-                  <span>{copied ? "Copié" : projectsIntro.coords}</span>
+                  <span>{copied ? t("Copié", "Copied") : projectsIntro.coords}</span>
                 </button>
               </address>
 
               <div className="alm-office-hours">
-                <span className="alm-office-label">Horaires</span>
+                <span className="alm-office-label">{t("Horaires", "Hours")}</span>
                 <span className={`alm-hours-pill${open ? " is-open" : ""}`}>
                   <i />
-                  <span>{open === null ? contact.hours : open ? "Ouvert" : "Fermé"}</span>
+                  <span>
+                    {open === null
+                      ? contact.hours
+                      : open
+                        ? t("Ouvert", "Open")
+                        : t("Fermé", "Closed")}
+                  </span>
                 </span>
                 <span>{contact.hours}</span>
               </div>
             </div>
 
-            <ul className="alm-cores" aria-label="Repères ALM Telecoms">
+            <ul className="alm-cores" aria-label={t("Repères ALM Telecoms", "ALM Telecoms landmarks")}>
               {cores.map((core) => (
                 <li className="alm-core" key={core.title} style={{ "--c": core.color } as CSSProperties}>
                   <span className="alm-core-tube" aria-hidden="true" />
@@ -346,10 +308,12 @@ export function SiteFooter() {
           <div className="alm-foot-wrap alm-stratum-inner">
             <header className="alm-stratum-tag">
               <b>C</b>
-              <span>Socle</span>
+              <span>{t("Socle", "Base")}</span>
               <small>−6,0 m ↓</small>
             </header>
-            <p className="alm-rock-note">Plus de 10 ans d&apos;expertise · 1 000 références</p>
+            <p className="alm-rock-note">
+              {t("Plus de 10 ans d'expertise · 1 000 références", "10+ years of expertise · 1,000 references")}
+            </p>
             <p className="alm-rock" key={rockWord} role="img" aria-label={rockWord}>
               {rockWord.split("").map((letter, index) => (
                 <span key={`${rockWord}-${index}`} style={{ "--i": index } as CSSProperties}>

@@ -1,11 +1,13 @@
 "use client";
 
+import { LanguageToggle } from "@/components/language-toggle";
 import { contact, menuTrades, navLinks, type NavItem } from "@/content/nav";
+import { useLocale } from "@/lib/locale";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 function setFillOrigin(event: PointerEvent<HTMLElement>) {
   const rect = event.currentTarget.getBoundingClientRect();
@@ -13,13 +15,79 @@ function setFillOrigin(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty("--by", `${event.clientY - rect.top}px`);
 }
 
+const tradeCopy = {
+  conseil: {
+    label: ["Conseil et expertise", "Consulting & expertise"],
+    text: [
+      "De l’étude au choix d’architecture, jusqu’à l’installation des liens fibre.",
+      "From the study and architecture choice through to fibre link installation.",
+    ],
+    place: ["Zone B, Dakar", "Zone B, Dakar"],
+  },
+  formation: {
+    label: ["Formation et audit", "Training & audit"],
+    text: [
+      "Des programmes pour l’installation, les tests et la maintenance, avec un support pour vos équipes.",
+      "Programs for installation, testing and maintenance, with support for your teams.",
+    ],
+    place: ["Zone B ou sur site", "Zone B or on site"],
+  },
+  sav: {
+    label: ["SAV et maintenance", "After-sales & maintenance"],
+    text: [
+      "Vérification et entretien des équipements, pour garder les performances.",
+      "Equipment checks and upkeep to keep performance on track.",
+    ],
+    place: ["Laboratoire, Dakar", "Lab, Dakar"],
+  },
+  store: {
+    label: ["Fiber Store", "Fiber Store"],
+    text: [
+      "Câbles, coffrets, baies, mesure et soudure. Plus de 1 000 références en stock.",
+      "Cables, cabinets, racks, test and splicing. Over 1,000 references in stock.",
+    ],
+    place: ["France et Sénégal", "France and Senegal"],
+  },
+} as const;
+
 export function SiteHeader() {
   const pathname = usePathname();
+  const { locale, t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [tradeId, setTradeId] = useState<(typeof menuTrades)[number]["id"]>(menuTrades[0].id);
   const [hash, setHash] = useState("#accueil");
   const headerRef = useRef<HTMLElement>(null);
   const trade = menuTrades.find((item) => item.id === tradeId) ?? menuTrades[0];
+  const tradeI18n = tradeCopy[trade.id];
+  const langIndex = locale === "en" ? 1 : 0;
+
+  const links = useMemo(
+    () =>
+      navLinks.map((link) => {
+        if (link.href === "/#accueil") return { ...link, label: t("Accueil", "Home") };
+        if (link.href === "/#services") {
+          return {
+            ...link,
+            label: t("Services", "Services"),
+            children: link.children?.map((child) => {
+              if (child.href === "/conseil-expertise") {
+                return { ...child, label: t("Conseil et Expertise", "Consulting & Expertise") };
+              }
+              if (child.href === "/formation-audit") {
+                return { ...child, label: t("Formation et Audit", "Training & Audit") };
+              }
+              if (child.href === "/sav-maintenance") {
+                return { ...child, label: t("SAV et Maintenance", "After-sales & Maintenance") };
+              }
+              return child;
+            }),
+          };
+        }
+        if (link.href === "/blog") return { ...link, label: t("Blog", "Blog") };
+        return link;
+      }),
+    [t],
+  );
 
   useEffect(() => {
     const header = headerRef.current;
@@ -110,9 +178,9 @@ export function SiteHeader() {
 
         <nav
           className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-6 min-[1100px]:flex"
-          aria-label="Menu principal"
+          aria-label={t("Menu principal", "Main menu")}
         >
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <BarItem key={link.href} link={link} active={isCurrent(link, hash, pathname)} />
           ))}
         </nav>
@@ -120,25 +188,20 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-3 lg:gap-8">
         <a
           href={`tel:${contact.phones[0].replace(/\s/g, "")}`}
-          className="phone-link hidden items-center gap-3 min-[1360px]:flex"
+          aria-label={t(`Appeler ${contact.phones[0]}`, `Call ${contact.phones[0]}`)}
+          className="phone-link hidden items-center min-[1360px]:flex"
         >
           <span className="phone-ping phone-icon grid size-12 place-items-center rounded-full bg-[#f9f7f2] text-accent">
             <PhoneIcon />
           </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-accent uppercase">
-              Ligne d&apos;experts · {contact.hours}
-            </span>
-            <span className="mt-1 text-[15px] font-semibold tracking-tight text-neutral-950">
-              {contact.phones[0]}
-            </span>
-          </span>
         </a>
 
         <div className="flex items-center gap-2">
+          <LanguageToggle />
+
           <button
             type="button"
-            aria-label="Rechercher"
+            aria-label={t("Rechercher", "Search")}
             onClick={() => (menuOpen ? closeMenu() : openMenu())}
             className="icon-btn grid size-11 place-items-center rounded-full bg-[#f9f7f2] text-neutral-800 sm:size-12"
           >
@@ -151,7 +214,7 @@ export function SiteHeader() {
             onPointerLeave={setFillOrigin}
             className="fill-btn fill-btn--dark hidden h-12 items-center gap-3 rounded-full py-1 pr-1 pl-5 text-sm font-medium md:flex"
           >
-            Demander un devis
+            {t("Demander un devis", "Request a quote")}
             <span className="fill-icon grid size-10 place-items-center rounded-full">
               <ArrowUpRight />
             </span>
@@ -159,7 +222,7 @@ export function SiteHeader() {
 
           <button
             type="button"
-            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label={menuOpen ? t("Fermer le menu", "Close menu") : t("Ouvrir le menu", "Open menu")}
             aria-expanded={menuOpen}
             onClick={() => (menuOpen ? closeMenu() : openMenu())}
             className="menu-btn grid size-11 place-items-center rounded-full bg-neutral-950 text-white sm:size-12"
@@ -190,9 +253,10 @@ export function SiteHeader() {
               className="mx-auto flex min-h-full w-full max-w-[var(--bx-container)] flex-col px-6 pt-32 pb-12 sm:px-8 sm:pt-36"
             >
               <div className="grid items-center gap-10 min-[900px]:grid-cols-[minmax(0,1.05fr)_minmax(260px,0.85fr)] min-[900px]:gap-16">
-                <nav className="flex flex-col" aria-label="Métiers">
+                <nav className="flex flex-col" aria-label={t("Métiers", "Services")}>
                   {menuTrades.map((item, index) => {
                     const on = item.id === trade.id;
+                    const copy = tradeCopy[item.id];
                     return (
                       <button
                         key={item.id}
@@ -211,7 +275,7 @@ export function SiteHeader() {
                         <span
                           className={`text-3xl font-semibold tracking-tight transition-colors sm:text-4xl ${on ? "text-accent" : "text-neutral-950 group-hover:text-accent"}`}
                         >
-                          {item.label}
+                          {copy.label[langIndex]}
                         </span>
                       </button>
                     );
@@ -220,7 +284,7 @@ export function SiteHeader() {
 
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={trade.id}
+                    key={`${trade.id}-${locale}`}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
@@ -228,10 +292,10 @@ export function SiteHeader() {
                     className="rounded-3xl bg-white p-7 sm:p-9"
                   >
                     <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-accent uppercase">
-                      {trade.place}
+                      {tradeI18n.place[langIndex]}
                     </p>
                     <p className="mt-4 text-xl leading-snug font-semibold tracking-tight text-neutral-950 sm:text-2xl">
-                      {trade.text}
+                      {tradeI18n.text[langIndex]}
                     </p>
                     <div className="mt-8 flex flex-wrap items-center gap-4">
                       <a
@@ -241,7 +305,7 @@ export function SiteHeader() {
                         onPointerLeave={setFillOrigin}
                         className="fill-btn fill-btn--dark inline-flex h-12 items-center gap-3 rounded-full py-1 pr-1 pl-5 text-sm font-medium"
                       >
-                        Demander un devis
+                        {t("Demander un devis", "Request a quote")}
                         <span className="fill-icon grid size-10 place-items-center rounded-full">
                           <ArrowUpRight />
                         </span>
@@ -251,7 +315,7 @@ export function SiteHeader() {
                         onClick={closeMenu}
                         className="text-sm font-semibold text-neutral-950 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
                       >
-                        Voir le détail
+                        {t("Voir le détail", "View details")}
                       </a>
                     </div>
                   </motion.div>
@@ -262,7 +326,7 @@ export function SiteHeader() {
                 <div>
                   <p className="flex gap-5 font-semibold text-neutral-950">
                     <Link href="/#accueil" onClick={closeMenu} className="hover:text-accent">
-                      Accueil
+                      {t("Accueil", "Home")}
                     </Link>
                     <Link href="/#blog" onClick={closeMenu} className="hover:text-accent">
                       Blog
@@ -280,7 +344,9 @@ export function SiteHeader() {
                       {phone}
                     </a>
                   ))}
-                  <span className="mt-1 block">Ouvert {contact.hours}</span>
+                  <span className="mt-1 block">
+                    {t("Ouvert", "Open")} {contact.hours}
+                  </span>
                 </p>
               </div>
             </motion.div>

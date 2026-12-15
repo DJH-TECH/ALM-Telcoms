@@ -2,6 +2,7 @@ import { SiteCursor } from "@/components/site-cursor";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SitePreloader } from "@/components/site-preloader";
+import { LocaleProvider } from "@/lib/locale";
 import type { Metadata } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -36,11 +37,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full" suppressHydrationWarning>
-        <SitePreloader />
-        <SiteCursor />
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <LocaleProvider>
+          <SitePreloader />
+          <SiteCursor />
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </LocaleProvider>
       </body>
     </html>
   );

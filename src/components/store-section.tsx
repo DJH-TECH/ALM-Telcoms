@@ -1,8 +1,21 @@
+"use client";
+
 import { StoreReveal } from "@/components/store-reveal";
-import { storeFacts, storeIntro, storeItems, storePartners } from "@/content/store";
+import {
+  storeFactsByLocale,
+  storeIntroByLocale,
+  storeItemsByLocale,
+  storePartners,
+} from "@/content/store";
+import { useLocale, useLocalized } from "@/lib/locale";
 import Image from "next/image";
 
 export function StoreSection() {
+  const { t } = useLocale();
+  const storeIntro = useLocalized(storeIntroByLocale);
+  const storeFacts = useLocalized(storeFactsByLocale);
+  const storeItems = useLocalized(storeItemsByLocale);
+
   return (
     <section id="fiber-store" className="store-section" aria-labelledby="store-title">
       <StoreReveal />
@@ -14,7 +27,9 @@ export function StoreSection() {
                 <i />
                 {storeIntro.label}
               </span>
-              <span className="store-index">{storeIntro.index} / Catalogue</span>
+              <span className="store-index">
+                {storeIntro.index} / {t("Catalogue", "Catalogue")}
+              </span>
             </div>
             <h2 id="store-title" className="store-title">
               {storeIntro.title[0]}
@@ -36,7 +51,7 @@ export function StoreSection() {
         </header>
 
         <p className="store-partners">
-          <span>Partenaires officiels</span>
+          <span>{t("Partenaires officiels", "Official partners")}</span>
           {storePartners.map((name) => (
             <b key={name}>{name}</b>
           ))}
@@ -62,9 +77,9 @@ export function StoreSection() {
               <p>{item.text}</p>
               <a
                 href={`/demander-un-devis?besoin=store&sujet=${encodeURIComponent(item.title)}`}
-                aria-label={`Demander un devis — ${item.title}`}
+                aria-label={`${t("Demander un devis", "Request a quote")} — ${item.title}`}
               >
-                Devis
+                {t("Devis", "Quote")}
                 <Arrow />
               </a>
             </article>

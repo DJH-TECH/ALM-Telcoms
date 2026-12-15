@@ -1,4 +1,6 @@
-export const teamIntro = {
+import type { Locale } from "@/lib/locale-types";
+
+const teamIntroFr = {
   kicker: "Rencontrez l’équipe",
   index: "07  /  Équipe",
   title: "Les personnes derrière",
@@ -11,7 +13,20 @@ export const teamIntro = {
   joinCta: "Demander un devis",
 } as const;
 
-export const teamPasses = [
+const teamIntroEn = {
+  kicker: "Meet the team",
+  index: "07  /  Team",
+  title: "The people behind",
+  accent: "every link.",
+  note: "No job left to chance. Study, install, testing, training and follow-up stay with our teams in Dakar.",
+  hint: "Tap a pass to flip it.",
+  rail: "Crew badges  ·  05 on site",
+  joinTitle: "Talk to the team",
+  joinText: "A study, a training session or a check at the Dakar laboratory.",
+  joinCta: "Request a quote",
+} as const;
+
+const teamPassesFr = [
   {
     id: "etude",
     code: "AL-0001",
@@ -88,3 +103,94 @@ export const teamPasses = [
     quote: "Le lien reste suivi après l’ouverture. Le dossier ne se ferme pas.",
   },
 ] as const;
+
+const teamPassesEn = [
+  {
+    id: "etude",
+    code: "AL-0001",
+    first: "Ibrahima",
+    last: "Ndiaye",
+    role: "Technical director",
+    marks: ["A", "B", "C"],
+    drop: 78,
+    edge: "",
+    image: "/equipe/equipe-etude.jpg",
+    ids: ["Fibre architect", "Link study", "Site supervision"],
+    years: "18",
+    projects: "126",
+    quote: "The plan is locked before the first metre of cable. The site does not guess.",
+  },
+  {
+    id: "terrain",
+    code: "AL-0114",
+    first: "Awa",
+    last: "Sarr",
+    role: "Field project lead",
+    marks: ["A", "B", "C"],
+    drop: 104,
+    edge: "accent",
+    image: "/equipe/equipe-terrain.jpg",
+    ids: ["Fibre splicing", "Live pull", "Site safety"],
+    years: "9",
+    projects: "84",
+    quote: "We install by day, while live links stay in service.",
+  },
+  {
+    id: "mesure",
+    code: "AL-0208",
+    first: "Moussa",
+    last: "Diallo",
+    role: "Test lead",
+    marks: ["A", "B", "C"],
+    drop: 68,
+    edge: "",
+    image: "/equipe/equipe-mesure.jpg",
+    ids: ["OTDR testing", "Optical acceptance", "Test records"],
+    years: "7",
+    projects: "210",
+    quote: "No go-live without the trace. The measurement decides.",
+  },
+  {
+    id: "formation",
+    code: "AL-0317",
+    first: "Fatou",
+    last: "Kane",
+    role: "Training lead",
+    marks: ["A", "B", "C"],
+    drop: 116,
+    edge: "",
+    image: "/equipe/equipe-formation.jpg",
+    ids: ["Fibre trainer", "Site audit", "Test handover"],
+    years: "6",
+    projects: "48",
+    quote: "The on-site team must be able to re-run the test without us.",
+  },
+  {
+    id: "suivi",
+    code: "AL-0425",
+    first: "Ousmane",
+    last: "Ba",
+    role: "After-sales lead",
+    marks: ["A", "B", "C"],
+    drop: 86,
+    edge: "ok",
+    image: "/equipe/equipe-suivi.jpg",
+    ids: ["Dakar laboratory", "Optical maintenance", "Post go-live follow-up"],
+    years: "11",
+    projects: "96",
+    quote: "The link stays monitored after go-live. The file does not close.",
+  },
+] as const;
+
+export const teamIntroByLocale = {
+  fr: teamIntroFr,
+  en: teamIntroEn,
+} as const;
+
+export const teamPassesByLocale = {
+  fr: teamPassesFr,
+  en: teamPassesEn,
+} as const;
+
+export const teamIntro = teamIntroByLocale.fr;
+export const teamPasses = teamPassesByLocale.fr;

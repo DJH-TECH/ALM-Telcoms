@@ -1,20 +1,34 @@
 "use client";
 
-import { aboutTabs } from "@/content/about";
+import { aboutTabsByLocale } from "@/content/about";
+import { useLocale, useLocalized } from "@/lib/locale";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
-const titleWords = [
-  { text: "Nous", accent: false },
-  { text: "prenons", accent: false },
-  { text: "soin", accent: false },
-  { text: "du", accent: false },
-  { text: "réseau", accent: false },
-  { text: "qui", accent: false },
-  { text: "relie", accent: true },
-  { text: "vos", accent: true },
-  { text: "sites.", accent: true },
-] as const;
+const titleWordsByLocale = {
+  fr: [
+    { text: "Nous", accent: false },
+    { text: "prenons", accent: false },
+    { text: "soin", accent: false },
+    { text: "du", accent: false },
+    { text: "réseau", accent: false },
+    { text: "qui", accent: false },
+    { text: "relie", accent: true },
+    { text: "vos", accent: true },
+    { text: "sites.", accent: true },
+  ],
+  en: [
+    { text: "We", accent: false },
+    { text: "care", accent: false },
+    { text: "for", accent: false },
+    { text: "the", accent: false },
+    { text: "network", accent: false },
+    { text: "that", accent: false },
+    { text: "links", accent: true },
+    { text: "your", accent: true },
+    { text: "sites.", accent: true },
+  ],
+} as const;
 
 function setFillOrigin(event: PointerEvent<HTMLElement>) {
   const rect = event.currentTarget.getBoundingClientRect();
@@ -23,6 +37,9 @@ function setFillOrigin(event: PointerEvent<HTMLElement>) {
 }
 
 export function AboutSection() {
+  const { t } = useLocale();
+  const aboutTabs = useLocalized(aboutTabsByLocale);
+  const titleWords = useLocalized(titleWordsByLocale);
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -160,7 +177,7 @@ export function AboutSection() {
           <div className="about-kicker">
             <span className="about-eyebrow">
               <i />
-              À propos d’ALM
+              {t("À propos d’ALM", "About ALM")}
             </span>
             <span className="about-index">02 / Qui sommes-nous</span>
           </div>
@@ -227,7 +244,7 @@ export function AboutSection() {
               onPointerLeave={setFillOrigin}
               className="fill-btn fill-btn--dark inline-flex h-14 items-center gap-3 rounded-full pr-1.5 pl-6 text-sm font-semibold"
             >
-              En savoir plus sur nous
+              {t("En savoir plus sur nous", "Learn more about us")}
               <span className="fill-icon grid size-11 place-items-center rounded-full">
                 <ArrowUpRight />
               </span>

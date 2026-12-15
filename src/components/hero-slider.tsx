@@ -1,8 +1,9 @@
 "use client";
 
-import { heroSlides } from "@/content/hero";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { HeroVisual } from "@/components/hero-visual";
+import { heroSlidesByLocale } from "@/content/hero";
+import { useLocale, useLocalized } from "@/lib/locale";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 function setFillOrigin(event: PointerEvent<HTMLElement>) {
   const rect = event.currentTarget.getBoundingClientRect();
@@ -44,6 +45,8 @@ function resetSection(event: PointerEvent<HTMLElement>) {
 }
 
 export function HeroSlider() {
+  const { t } = useLocale();
+  const heroSlides = useLocalized(heroSlidesByLocale);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [leaving, setLeaving] = useState<number | null>(null);
@@ -250,10 +253,13 @@ export function HeroSlider() {
               Horaires
             </span>
             <strong className="text-[14px] leading-snug font-bold">
-              Du lundi au vendredi · 8h30 – 17h30
+              {t("Du lundi au vendredi · 8h30 – 17h30", "Monday to Friday · 8:30 – 17:30")}
             </strong>
             <small className="text-[13px] leading-snug text-white/60">
-              Samedi et dimanche : Ligne d&apos;urgence uniquement
+              {t(
+                "Samedi et dimanche : Ligne d'urgence uniquement",
+                "Saturday and Sunday: emergency line only",
+              )}
             </small>
           </span>
         </div>
