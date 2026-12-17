@@ -1,27 +1,21 @@
 import { socials } from "@/content/nav";
 
 export function SocialRail() {
+  const links = socials.filter((item) => Boolean(item.href));
+  if (!links.length) return null;
+
   return (
     <aside className="social-rail" aria-label="Suivre ALM Telecoms">
       <p>Suivre</p>
       <span className="social-rail-line" aria-hidden="true" />
       <ul>
-        {socials.map((item) => {
-          const icon = <SocialIcon id={item.id} />;
-          return (
-            <li key={item.id}>
-              {item.href ? (
-                <a href={item.href} target="_blank" rel="noreferrer" aria-label={item.label}>
-                  {icon}
-                </a>
-              ) : (
-                <span role="img" aria-label={item.label} title={item.label}>
-                  {icon}
-                </span>
-              )}
-            </li>
-          );
-        })}
+        {links.map((item) => (
+          <li key={item.id}>
+            <a href={item.href} target="_blank" rel="noreferrer" aria-label={item.label}>
+              <SocialIcon id={item.id} />
+            </a>
+          </li>
+        ))}
       </ul>
     </aside>
   );

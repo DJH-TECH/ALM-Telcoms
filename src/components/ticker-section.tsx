@@ -6,7 +6,6 @@ const credentialsByLocale = {
   fr: [
     "Membre WBBA",
     "+10 ans d’expertise",
-    "8 partenaires officiels",
     "6 pays couverts",
     "1 000 références",
     "Zone B · Dakar",
@@ -14,7 +13,6 @@ const credentialsByLocale = {
   en: [
     "WBBA member",
     "10+ years of expertise",
-    "8 official partners",
     "6 countries covered",
     "1,000 references",
     "Zone B · Dakar",

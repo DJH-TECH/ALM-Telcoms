@@ -340,18 +340,13 @@ export function SiteFooter() {
           </ul>
           <div className="alm-base-end">
           <div className="alm-base-social" role="group" aria-label="Réseaux sociaux">
-            {socials.map((item) => {
-              const icon = <SocialIcon id={item.id} />;
-              return item.href ? (
+            {socials
+              .filter((item) => Boolean(item.href))
+              .map((item) => (
                 <a key={item.id} href={item.href} target="_blank" rel="noreferrer" aria-label={item.label}>
-                  {icon}
+                  <SocialIcon id={item.id} />
                 </a>
-              ) : (
-                <span key={item.id} role="img" aria-label={item.label} title={item.label}>
-                  {icon}
-                </span>
-              );
-            })}
+              ))}
           </div>
           <Link className="alm-surface" href="/#accueil">
             <span>
